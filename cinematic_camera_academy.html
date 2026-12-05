@@ -1,0 +1,3029 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cinematic Camera Academy – أكاديمية التصوير السينمائي</title>
+  
+  <!-- Google Fonts: Cairo & Tajawal for Arabic + JetBrains Mono for technical readouts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#08090D',
+            charcoal: '#101219',
+            studio: '#161923',
+            panel: '#1D212E',
+            gold: {
+              DEFAULT: '#D4AF37',
+              light: '#F3D066',
+              dark: '#9E7E1E',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- React 18 & ReactDOM & Babel -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      background-color: #08090D;
+      color: #F8FAFC;
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #08090D;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2A3042;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D4AF37;
+    }
+    .gold-glow {
+      box-shadow: 0 0 25px rgba(212, 175, 55, 0.14);
+    }
+    .gold-border-glow:hover {
+      border-color: rgba(212, 175, 55, 0.65);
+      box-shadow: 0 10px 30px -10px rgba(212, 175, 55, 0.22);
+    }
+    .cinema-grid-bg {
+      background-image: 
+        linear-gradient(to right, rgba(212, 175, 55, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(212, 175, 55, 0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1D212E;
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #D4AF37;
+      cursor: pointer;
+      border: 2px solid #08090D;
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.6);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+    @keyframes pulseRec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    .animate-rec {
+      animation: pulseRec 1.4s infinite;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-slate-100 antialiased selection:bg-gold selection:text-obsidian">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useMemo, useCallback } = React;
+
+    // =========================================================================
+    // 1. COMPREHENSIVE CINEMA CURRICULUM DATASET (100% ACCURATE & STRUCTURED)
+    // =========================================================================
+
+    const CAMERA_ANGLES = [
+      {
+        id: 'extreme-low-angle',
+        en: 'Extreme Low Angle',
+        ar: 'الزاوية شديدة الانخفاض',
+        category: 'angles',
+        lens: '16mm Wide',
+        camParams: { height: 0.28, distance: 2.3, azimuth: 15, pitch: 28, roll: 0, fov: 56 },
+        placement: 'تُوضع الكاميرا قريبة جداً من سطح الأرض وتُوجَّه بزاوية حادة إلى الأعلى نحو الشخصية.',
+        psychology: 'تمنح الشخصية هيبة أسطورية، سلطة مطلقة، أو حضوراً مهيباً يبدو وكأنه يسيطر على السماء والمكان بأكمله.',
+        whenToUse: 'عند تقديم الأبطال الخارقين، الزعماء ذوي النفوذ الطاغي، أو في لحظات الصعود والانتصار الحاسمة.',
+        cinemaExample: 'مشاهد أبطال أفلام كريستوفر نولان وكوينتن تارانتينو عند خروج الشخصية من السيارة أو وقوفها فوق خصمها.',
+        prompt: 'Extreme low angle shot looking steeply upward at a charismatic film director in a dark tailored coat standing on a rain-slicked studio stage, dramatic golden rim light, volumetric haze, 16mm wide-angle anamorphic lens, deep shadows, cinematic color grading, photorealistic 8k'
+      },
+      {
+        id: 'low-angle',
+        en: 'Low Angle',
+        ar: 'الزاوية المنخفضة',
+        category: 'angles',
+        lens: '24mm',
+        camParams: { height: 0.65, distance: 3.1, azimuth: 20, pitch: 15, roll: 0, fov: 46 },
+        placement: 'تُوضع الكاميرا أسفل مستوى عين الشخصية (عند مستوى الخصر تقريباً) وتُوجَّه للأعلى بنعومة.',
+        psychology: 'تُضخّم من قامة الشخصية وتمنحها الثقة والقوة والقيادة دون مبالغة حادة.',
+        whenToUse: 'لإبراز شجاعة البطل، قوة الخصم، أو لإعطاء الشخصية ثقلاً درامياً أثناء إلقاء خطاب مؤثر.',
+        cinemaExample: 'لقطات دارث فيدر في سلسلة Star Wars أو لقطات الأبطال أثناء التقدم نحو المواجهة.',
+        prompt: 'Low angle medium full shot from waist level looking up at a determined protagonist standing beneath warm studio spotlights, subtle golden backlight, crisp contrast, 24mm cinema lens, shallow depth of field, Kodak Vision3 500T film look, 8k'
+      },
+      {
+        id: 'eye-level',
+        en: 'Eye Level',
+        ar: 'زاوية مستوى العين',
+        category: 'angles',
+        lens: '50mm Standard',
+        camParams: { height: 1.62, distance: 3.2, azimuth: 0, pitch: 0, roll: 0, fov: 40 },
+        placement: 'تُوضع الكاميرا على نفس الارتفاع الأفقي لعيني الشخصية تماماً وبزاوية ميل صفرية.',
+        psychology: 'تخلق الحيادية والصدق البصري وتضع المشاهد على قدم المساواة النفسية مع الشخصية دون أحكام مسبقة.',
+        whenToUse: 'المشاهد الحوارية الواقعية، اللحظات الإنسانية الصادقة، والمقابلات الوثائقية.',
+        cinemaExample: 'أفلام ياسوجيرو أوزو والدراما الواقعية التي تعتمد على التعاطف المباشر مع الشخصيات.',
+        prompt: 'Eye-level cinematic portrait shot at exact eye height, natural three-point studio lighting with soft warm key light, neutral balanced horizon, 50mm prime lens f/2.0, authentic human expression, natural skin tones, photorealistic cinema still'
+      },
+      {
+        id: 'high-angle',
+        en: 'High Angle',
+        ar: 'الزاوية المرتفعة',
+        category: 'angles',
+        lens: '35mm',
+        camParams: { height: 2.95, distance: 3.4, azimuth: -18, pitch: -24, roll: 0, fov: 44 },
+        placement: 'تُوضع الكاميرا أعلى من مستوى رأس الشخصية وتُوجَّه إلى الأسفل بزاوية 30 إلى 45 درجة.',
+        psychology: 'تُصغّر من حجم الشخصية وتُظهرها بمظهر الضعف، العزلة، القلق، أو الوقوع تحت ضغط نفسي.',
+        whenToUse: 'في لحظات الانكسار، الخوف، الشعور بالذنب، أو عندما تكون الشخصية محاصرة بالخطر.',
+        cinemaExample: 'مشاهد هاري بوتر في البداية أو لقطات الشخصيات المحاصرة في أفلام التشويق لهيتشكوك.',
+        prompt: 'High angle shot looking down at a solitary character standing in the center of a dimly lit dark studio floor, isolated pool of warm overhead light, feeling of vulnerability, 35mm cinema lens, moody shadows, dramatic cinematography, 8k'
+      },
+      {
+        id: 'birds-eye-view',
+        en: "Bird's Eye View",
+        ar: 'زاوية عين الطائر',
+        category: 'angles',
+        lens: '24mm Top-Down',
+        camParams: { height: 5.8, distance: 0.4, azimuth: 0, pitch: -86, roll: 0, fov: 50 },
+        placement: 'تُعلّق الكاميرا عمودياً بزاوية 90 درجة مباشرة فوق المشهد وتنظر إلى الأرض تماماً.',
+        psychology: 'تمنح نظرة إلهية شمولية وتُحوّل البشر والبيئة إلى تكوين هندسي يُبرز ضآلة الفرد أمام المكان.',
+        whenToUse: 'لإظهار الجغرافيا الكاملة للمشهد، تتبع مسارات الحركة المعقدة، أو خلق جمالية هندسية بصرية.',
+        cinemaExample: 'مشاهد مارتن سكورسيزي في Taxi Driver ولقطات الدرون الافتتاحية للمدن.',
+        prompt: 'Direct 90-degree top-down bird\'s eye view looking straight down at a character standing on a geometric marked cinema stage floor, long dramatic shadows stretching across the grid, 24mm wide lens, architectural symmetry, high-contrast film still'
+      },
+      {
+        id: 'worms-eye-view',
+        en: "Worm's Eye View",
+        ar: 'زاوية عين الدودة',
+        category: 'angles',
+        lens: '14mm Ultra-Wide',
+        camParams: { height: 0.12, distance: 1.65, azimuth: 0, pitch: 48, roll: 0, fov: 64 },
+        placement: 'تُلامس الكاميرا الأرض حرفياً وتُوجَّه إلى السقف بزاوية شبه عمودية من أسفل الشخصية مباشرة.',
+        psychology: 'تولّد رهبة بصرية قصوى وإحساساً بالضخامة الساحقة أو منظور كائن صغير جداً على الأرض.',
+        whenToUse: 'عند قفز شخصية فوق الكاميرا، تصوير ناطحات السحاب، أو مشاهد الحركة السريعة والمفاجئة.',
+        cinemaExample: 'لقطات صندوق السيارة الشهيرة في أفلام تارانتينو ومشاهد الأبطال بين الأبراج الشاهقة.',
+        prompt: 'Worm\'s eye view from ground level looking almost vertically upward past a towering figure toward dramatic studio ceiling rigging and golden spotlights, 14mm ultra-wide lens perspective distortion, epic scale, cinematic lighting'
+      },
+      {
+        id: 'frontal-shot',
+        en: 'Frontal Shot',
+        ar: 'اللقطة الأمامية المواجهة',
+        category: 'angles',
+        lens: '50mm',
+        camParams: { height: 1.62, distance: 2.7, azimuth: 0, pitch: 0, roll: 0, fov: 38 },
+        placement: 'تُوضع الكاميرا مباشرة أمام وجه وجسد الشخصية بزاوية 0 درجة أفقياً بحيث ينظر الموضوع نحو العدسة.',
+        psychology: 'تخلق مواجهة مباشرة ومكثفة مع المشاهد وتُشعره بأن الشخصية تخاطبه أو تتحداه وجهاً لوجه.',
+        whenToUse: 'كسر الجدار الرابع، لحظات المواجهة النفسية الحاسمة، والتكوينات المتماثلة (Symmetrical Framing).',
+        cinemaExample: 'أسلوب المخرج ويس أندرسون وستينلي كوبريك في اللقطات المتماثلة المواجهة للكاميرا.',
+        prompt: 'Symmetrical frontal shot directly facing the subject at eye level, centered composition, dual golden rim lights framing both shoulders, dark minimalist studio background, 50mm anamorphic lens, intense direct gaze, Wes Anderson inspired symmetry'
+      },
+      {
+        id: 'profile-shot',
+        en: 'Profile Shot',
+        ar: 'اللقطة الجانبية الكاملة',
+        category: 'angles',
+        lens: '65mm',
+        camParams: { height: 1.62, distance: 2.8, azimuth: 90, pitch: 0, roll: 0, fov: 36 },
+        placement: 'تُوضع الكاميرا بزاوية 90 درجة تماماً على يمين أو يسار الشخصية لتُظهر ملامح الوجه الجانبية فقط.',
+        psychology: 'توحي بالانفصال العاطفي، التأمل العميق، الصراع الداخلي، أو التقدم نحو هدف محدد.',
+        whenToUse: 'في مشاهد القيادة، الترقب، إخفاء إحدى عيني الشخصية للدلالة على الغموض، أو الحوارات المتوترة.',
+        cinemaExample: 'لقطات السير الجانبي في أفلام بول توماس أندرسون ومشاهد التأمل الصامتة.',
+        prompt: 'Pure 90-degree side profile shot of a character looking toward the frame edge, crisp golden edge lighting sculpting the silhouette and facial profile, dark moody studio atmosphere, 65mm cinema prime lens, shallow depth of field, 8k'
+      },
+      {
+        id: 'three-quarter-angle',
+        en: 'Three-Quarter Angle',
+        ar: 'زاوية الثلاثة أرباع',
+        category: 'angles',
+        lens: '50mm',
+        camParams: { height: 1.62, distance: 2.9, azimuth: 42, pitch: 0, roll: 0, fov: 38 },
+        placement: 'تُوضع الكاميرا بزاوية 45 درجة تقريباً بين اللقطة الأمامية والجانبية بحيث تظهر العينان مع إبراز عمق الوجه.',
+        psychology: 'تُعد الزاوية الأكثر سينمائية وطبيعية في البورتريه لأنها تُظهر البُعد الثالث للوجه وتجمع بين القرب والغموض.',
+        whenToUse: 'المعيار الذهبي في تصوير البورتريه الدرامي، المقابلات السينمائية، ومشاهد الحوار الرئيسية.',
+        cinemaExample: 'تُستخدم في أكثر من 70% من لقطات الحوار والبورتريه في السينما الهوليوودية الكلاسيكية والحديثة.',
+        prompt: 'Classic 45-degree three-quarter angle portrait shot, Rembrandt studio lighting creating soft triangle light on cheek, subtle golden hair light, 50mm cinema lens at f/1.8, rich cinematic depth, film grain, 8k'
+      },
+      {
+        id: 'over-the-shoulder',
+        en: 'Over The Shoulder (OTS)',
+        ar: 'لقطة فوق الكتف',
+        category: 'angles',
+        lens: '50mm',
+        camParams: { height: 1.62, distance: 2.5, azimuth: 28, pitch: 0, roll: 0, fov: 38, hasOtsForeground: true },
+        placement: 'تُوضع الكاميرا خلف كتف ورأس شخصية في مقدمة الكادر (خارج التركيز) لتُصوّر الشخصية المقابلة في الخلفية.',
+        psychology: 'تُرسّخ العلاقة المكانية بين شخصيتين وتضع المشاهد داخل الدائرة الحميمية للمحادثة كطرف حاضر.',
+        whenToUse: 'في مشاهد الحوار الثنائي لتوضيح من يتحدث إلى من، مع الحفاظ على استمرارية الاتجاه البصري.',
+        cinemaExample: 'أساس قاعدة الـ 180 درجة في كل المشاهد الحوارية من The Godfather إلى أفلام الدراما الحديثة.',
+        prompt: 'Over-the-shoulder (OTS) cinematic dialogue shot, out-of-focus dark shoulder silhouette in foreground right, sharp focus on second character listening intently in warm key light, 50mm lens f/2.0, cinematic movie still'
+      },
+      {
+        id: 'dutch-angle',
+        en: 'Dutch Angle / Tilted',
+        ar: 'الزاوية المائلة / الهولندية',
+        category: 'angles',
+        lens: '28mm',
+        camParams: { height: 1.5, distance: 2.9, azimuth: 18, pitch: 4, roll: 22, fov: 44 },
+        placement: 'تُمال الكاميرا حول محور العدسة بزاوية 15 إلى 35 درجة بحيث يصبح خط الأفق مائلاً بوضوح.',
+        psychology: 'تُثير القلق النفسي، عدم الاستقرار، الفوضى، التوتر، أو الإحساس بأن العالم يخرج عن السيطرة.',
+        whenToUse: 'في أفلام الرعب، الإثارة النفسية، لحظات الصدمة، أو عند اكتشاف خيانة أو خطر وشيك.',
+        cinemaExample: 'فيلم The Third Man، وسلسلة Mission: Impossible، ومشاهد التوتر النفسي في Joker.',
+        prompt: 'Dramatic Dutch angle tilted horizon shot at 22 degrees roll, uneasy psychological tension, high-contrast chiaroscuro studio lighting with cool blue shadow fill and sharp warm amber key, 28mm wide anamorphic lens, thriller aesthetic'
+      },
+      {
+        id: 'point-of-view',
+        en: 'Point of View (POV)',
+        ar: 'زاوية وجهة النظر',
+        category: 'angles',
+        lens: '28mm Human Eye',
+        camParams: { height: 1.64, distance: 1.85, azimuth: -8, pitch: -4, roll: 0, fov: 50, isPov: true },
+        placement: 'تحل الكاميرا مكان عيني الشخصية نفسها، فينظر المشاهد إلى العالم من منظورها المباشر.',
+        psychology: 'تحقق أقصى درجات التقمص العاطفي والانغماس الحسي؛ فالمشاهد لا يراقب الشخصية بل يصبح هو الشخصية.',
+        whenToUse: 'في مشاهد المطاردات، الاستيقاظ من النوم، التسلل، فحص غرض غامض، أو الرعب من منظور الضحية.',
+        cinemaExample: 'مشاهد فيلم Hardcore Henry أو لحظات الترقب من خلف الباب في أفلام الرعب.',
+        prompt: 'First-person Point of View (POV) shot looking out through a doorway onto a dimly lit film set, subtle hands visible at bottom edge of frame, natural 28mm human field of view, immersive atmospheric lighting, shallow focus'
+      }
+    ];
+
+    const SHOT_SIZES = [
+      {
+        id: 'extreme-long-shot',
+        en: 'Extreme Long Shot (ELS)',
+        ar: 'اللقطة العامة جداً',
+        category: 'shots',
+        bodyCoverage: 'الشخصية صغيرة جداً في الفضاء الواسع (أقل من 15% من ارتفاع الكادر) والبيئة هي البطل.',
+        camParams: { height: 2.2, distance: 8.5, azimuth: 15, pitch: -6, roll: 0, fov: 48 },
+        dramaticUse: 'تأسيس المكان والزمان (Establishing Shot)، إظهار ضخامة الطبيعة أو المدينة، والتأكيد على عزلة الشخصية.',
+        prompt: 'Extreme long shot (ELS) of a lone figure standing in the center of a vast cavernous dark film studio surrounded by towering light trusses and atmospheric haze, 24mm wide lens, epic scale, cinematic lighting'
+      },
+      {
+        id: 'long-shot',
+        en: 'Long Shot / Full Shot (LS)',
+        ar: 'اللقطة العامة / الكاملة',
+        category: 'shots',
+        bodyCoverage: 'يظهر جسد الشخصية بالكامل من أعلى الرأس حتى أخمص القدمين مع مساحة كافية حولها.',
+        camParams: { height: 1.35, distance: 4.9, azimuth: 12, pitch: 0, roll: 0, fov: 42 },
+        dramaticUse: 'إبراز لغة الجسد الكاملة، حركة المشي، الأزياء، وعلاقة الشخصية الجسدية بالمحيط المباشر.',
+        prompt: 'Full body long shot (LS) framing a character from head to toe standing on a studio stage with floor markers, balanced headroom and footroom, 35mm cinema lens, dramatic three-point lighting, crisp 8k'
+      },
+      {
+        id: 'medium-long-shot',
+        en: 'Medium Long Shot / Cowboy (MLS)',
+        ar: 'اللقطة المتوسطة الطويلة (الأمريكية)',
+        category: 'shots',
+        bodyCoverage: 'تُؤطّر الشخصية من أعلى الرأس حتى منتصف الفخذين أو الركبتين تماماً.',
+        camParams: { height: 1.38, distance: 3.6, azimuth: 15, pitch: 0, roll: 0, fov: 40 },
+        dramaticUse: 'سُمّيت باللقطة الأمريكية (Cowboy Shot) لأنها صُممت لإظهار حزام المسدس؛ تجمع بين تعابير الوجه وحركة اليدين.',
+        prompt: 'Medium long cowboy shot (MLS) framing subject from mid-thighs up to head, confident posture, subtle golden edge light, dark charcoal studio backdrop, 40mm cinema lens, classic Hollywood framing'
+      },
+      {
+        id: 'medium-shot',
+        en: 'Medium Shot (MS)',
+        ar: 'اللقطة المتوسطة',
+        category: 'shots',
+        bodyCoverage: 'تُؤطّر الشخصية من أعلى الرأس حتى الخصر تقريباً.',
+        camParams: { height: 1.48, distance: 2.75, azimuth: 14, pitch: 0, roll: 0, fov: 38 },
+        dramaticUse: 'اللقطة الأكثر استخداماً في المشاهد الحوارية؛ تحقق توازناً مثالياً بين تعبيرات الوجه وإيماءات اليدين.',
+        prompt: 'Medium shot (MS) from waist up of a film actor gesturing calmly during dialogue, warm key light and soft cool fill, 50mm prime lens, natural shallow depth of field, cinematic movie still'
+      },
+      {
+        id: 'medium-close-up',
+        en: 'Medium Close-Up (MCU)',
+        ar: 'اللقطة المتوسطة القريبة',
+        category: 'shots',
+        bodyCoverage: 'تُؤطّر الشخصية من أعلى الرأس حتى منتصف الصدر أو أسفل الكتفين بقليل.',
+        camParams: { height: 1.56, distance: 2.05, azimuth: 12, pitch: 0, roll: 0, fov: 36 },
+        dramaticUse: 'تُقرّب المشاهد عاطفياً من الشخصية وتُركّز على تعابير الوجه مع إبقاء جزء بسيط من لغة الكتفين.',
+        prompt: 'Medium close-up (MCU) framing from chest up, expressive eyes catching a warm catchlight, creamy background bokeh, 65mm portrait cinema lens f/1.8, emotional dramatic mood'
+      },
+      {
+        id: 'close-up',
+        en: 'Close-Up (CU)',
+        ar: 'اللقطة القريبة',
+        category: 'shots',
+        bodyCoverage: 'يمتلئ الإطار بوجه الشخصية بالكامل من أعلى الجبهة حتى أسفل الذقن.',
+        camParams: { height: 1.62, distance: 1.42, azimuth: 8, pitch: 0, roll: 0, fov: 34 },
+        dramaticUse: 'كشف المشاعر الداخلية الدقيقة، التردد، الصدمة، أو اللحظات المصيرية التي لا تحتاج لكلمات.',
+        prompt: 'Intimate close-up (CU) filling the frame with the character\'s face, sharp focus on eyes, soft Rembrandt key lighting, 85mm cinema prime lens f/1.4, ultra-shallow depth of field, raw emotion'
+      },
+      {
+        id: 'extreme-close-up',
+        en: 'Extreme Close-Up (ECU)',
+        ar: 'اللقطة شديدة القرب',
+        category: 'shots',
+        bodyCoverage: 'تُركّز على تفصيل واحد دقيق جداً في الوجه (العينين فقط، الشفاه، أو قطرة عرق).',
+        camParams: { height: 1.64, distance: 0.88, azimuth: 0, pitch: 0, roll: 0, fov: 28 },
+        dramaticUse: 'تضخيم التوتر النفسي إلى أقصى حد أو لفت الانتباه إلى تفصيل حاسم في القصة.',
+        prompt: 'Extreme close-up (ECU) macro cinema shot focusing tightly on the subject\'s eyes reflecting golden studio light, razor-thin focus plane, 100mm macro cinema lens, intense suspenseful atmosphere'
+      },
+      {
+        id: 'insert-shot',
+        en: 'Insert Shot',
+        ar: 'لقطة التفاصيل / الإدراج',
+        category: 'shots',
+        bodyCoverage: 'لقطة قريبة لغرض مادي مهم في المشهد (ساعة يد، رسالة، مفتاح، كلاكيت سينمائي) وليس للوجه.',
+        camParams: { height: 1.05, distance: 1.15, azimuth: 25, pitch: -18, roll: 0, fov: 32, isInsert: true },
+        dramaticUse: 'تزويد المشاهد بمعلومة سردية بصرية حاسمة تدفع الحبكة للأمام (مثل اقتراب الوقت أو دليل غامض).',
+        prompt: 'Cinematic insert shot close-up of a matte black and gold cinema clapperboard and vintage mechanical wristwatch resting on a dark director\'s table, dramatic spotlight, 85mm macro lens f/2.0, crisp detail'
+      }
+    ];
+
+    const CAMERA_MOVEMENTS = [
+      {
+        id: 'pan',
+        en: 'Pan (Horizontal Panning)',
+        ar: 'التحريك الأفقي (Pan)',
+        category: 'movements',
+        direction: 'تدور الكاميرا أفقياً يميناً أو يساراً حول محورها الثابت على الحامل (Tripod) دون تغيير موقعها.',
+        videoExample: 'تتبع سيارة مسرعة تمر أمام الكاميرا أو الكشف التدريجي عن اتساع قاعة مليئة بالحضور.',
+        cinemaUse: 'ربط عنصرين في نفس المكان، متابعة حركة أفقية، أو كشف مفاجأة خارج حدود الكادر.',
+        prompt: 'Smooth horizontal camera pan from left to right across a moody film set, revealing a lone detective standing under a single warm spotlight, 35mm anamorphic lens, fluid tripod head motion, 24fps'
+      },
+      {
+        id: 'tilt',
+        en: 'Tilt (Vertical Tilting)',
+        ar: 'التحريك الرأسي (Tilt)',
+        category: 'movements',
+        direction: 'تميل عدسة الكاميرا عمودياً إلى الأعلى (Tilt Up) أو إلى الأسفل (Tilt Down) من نقطة ارتكاز ثابتة.',
+        videoExample: 'بدء اللقطة من حذاء الشخصية والصعود تدريجياً حتى وجهها، أو استعراض ارتفاع مبنى شاهق.',
+        cinemaUse: 'إبراز الهيبة والضخامة (Tilt Up) أو الكشف عن تفاصيل مخفية على الأرض (Tilt Down).',
+        prompt: 'Slow cinematic tilt up starting from rain-soaked boots on a dark studio floor and rising smoothly to reveal the character\'s determined face, golden rim lighting, 50mm lens, 24fps'
+      },
+      {
+        id: 'dolly-in',
+        en: 'Dolly In (Push In)',
+        ar: 'التقدم بالكاميرا للداخل',
+        category: 'movements',
+        direction: 'تتحرك الكاميرا بجسدها بالكامل نحو الشخصية على قضبان (Track) أو عربة سلسة، مما يغيّر المنظور الفعلي.',
+        videoExample: 'الاقتراب البطيء من وجه البطل لحظة إدراكه حقيقة صادمة أثناء حوار هادئ.',
+        cinemaUse: 'تكثيف التركيز العاطفي وعزل الشخصية تدريجياً عن محيطها لإدخال المشاهد إلى عقلها.',
+        prompt: 'Slow, deliberate dolly-in push toward a character sitting at a dimly lit table as they realize a hidden truth, perspective subtly compressing, warm key light, 40mm cinema lens, emotional tension'
+      },
+      {
+        id: 'dolly-out',
+        en: 'Dolly Out (Pull Back)',
+        ar: 'التراجع بالكاميرا للخارج',
+        category: 'movements',
+        direction: 'تنسحب الكاميرا بجسدها بعيداً عن الشخصية إلى الخلف لتكشف مساحة أوسع من المكان تدريجياً.',
+        videoExample: 'بدء المشهد بلقطة قريبة لوجه الشخصية ثم التراجع ليتضح أنها وحيدة في مسرح فارغ تماماً.',
+        cinemaUse: 'خلق شعور بالوحدة، الصدمة، أو كشف سياق مكاني غير متوقع يغيّر معنى اللقطة.',
+        prompt: 'Smooth dolly-out pull back starting from a close-up of a protagonist and retreating to reveal they are completely alone in a massive dark warehouse, volumetric light beams, 35mm lens'
+      },
+      {
+        id: 'tracking-shot',
+        en: 'Tracking / Trucking Shot',
+        ar: 'لقطة التتبع الموازي',
+        category: 'movements',
+        direction: 'تتحرك الكاميرا بالتوازي مع حركة الشخصية (جانبياً أو خلفها أو أمامها) بنفس سرعتها.',
+        videoExample: 'مرافقة شخصية تسير بسرعة في ممر طويل مزدحم دون أن تفقد الكاميرا المسافة الثابتة معها.',
+        cinemaUse: 'بناء طاقة حركية مستمرة، مرافقة رحلة الشخصية، والحفاظ على إيقاع المشهد دون قطع (Long Take).',
+        prompt: 'Dynamic side-tracking shot moving smoothly parallel to a character walking briskly down a neon-and-gold lit studio corridor, stabilized gimbal movement, 35mm anamorphic lens, 24fps'
+      },
+      {
+        id: 'crane-shot',
+        en: 'Crane / Jib Shot',
+        ar: 'لقطة الرافعة السينمائية',
+        category: 'movements',
+        direction: 'تُرفع الكاميرا أو تُخفض عبر ذراع ميكانيكية طويلة (Crane/Jib) في قوس رأسي وأفقي سلس.',
+        videoExample: 'الارتفاع من مستوى الحوار الأرضي فوق رؤوس الحشود للانتقال إلى مشهد ختامي شامل.',
+        cinemaUse: 'افتتاح المشاهد الكبرى أو إنهائها بإحساس ملحمي يربط الفرد بالعالم المحيط به.',
+        prompt: 'Sweeping cinema crane shot rising smoothly from eye-level dialogue high above the entire studio stage, revealing dramatic lighting rigs and set architecture, 24mm wide lens, majestic motion'
+      },
+      {
+        id: 'handheld',
+        en: 'Handheld Camera',
+        ar: 'التصوير المحمول باليد',
+        category: 'movements',
+        direction: 'يحمل المصور الكاميرا على كتفه أو بيديه مباشرة، مما يضيف اهتزازاً بشرياً طبيعياً وعفوياً.',
+        videoExample: 'مشاهد المعارك، المطاردة وسط الزحام، أو المشادات العائلية الواقعية.',
+        cinemaUse: 'إضفاء واقعية وثائقية فورية، نقل التوتر العصبي، وجعل المشاهد يشعر بأنه داخل الحدث الفوضوي.',
+        prompt: 'Urgent handheld camera movement following a character running through a smoky backstage hallway, organic micro-shakes, realistic documentary energy, 28mm lens, dramatic high-contrast lighting'
+      },
+      {
+        id: 'orbit-shot',
+        en: 'Orbit / 360° Arc Shot',
+        ar: 'اللقطة الدائرية حول الشخصية',
+        category: 'movements',
+        direction: 'تدور الكاميرا في مسار دائري كامل (180° أو 360°) حول الشخصية الثابتة في المركز.',
+        videoExample: 'دوران الكاميرا حول البطلين في لحظة لقاء عاطفي أو حول فريق الأبطال في فيلم The Avengers.',
+        cinemaUse: 'تجميد الزمن درامياً، إظهار تحول جذري في الموقف، أو خلق طاقة بطولية دوّارة.',
+        prompt: '360-degree smooth orbit arc shot circling around a standing hero bathed in golden rim light while the dark studio background spins dynamically, 35mm lens, shallow depth of field, epic cinema'
+      },
+      {
+        id: 'aerial-shot',
+        en: 'Aerial / Drone Shot',
+        ar: 'اللقطة الجوية',
+        category: 'movements',
+        direction: 'تحلق الكاميرا بحرية كاملة في الفضاء المرتفع عبر طائرة درون أو مروحية لتغطية مساحات شاسعة.',
+        videoExample: 'التحليق فوق سلسلة جبلية أو مدينة ليلاً للوصول إلى موقع الحدث الرئيسي.',
+        cinemaUse: 'تأسيس العالم السينمائي على نطاق جغرافي ضخم، والانتقال السلس بين المواقع البعيدة.',
+        prompt: 'Sweeping high-altitude aerial drone shot gliding smoothly over a dramatic architectural complex at dusk with warm golden lights glowing against deep obsidian shadows, 24mm lens, IMAX quality'
+      }
+    ];
+
+    const CINEMATIC_TECHNIQUES = [
+      {
+        id: 'rack-focus',
+        en: 'Rack Focus (Focus Pull)',
+        ar: 'نقل التركيز البؤري',
+        category: 'techniques',
+        summary: 'تغيير نقطة التركيز (Focus) داخل اللقطة الواحدة بسلاسة من عنصر في المقدمة إلى عنصر في الخلفية أو العكس.',
+        dramaticEffect: 'توجيه انتباه المشاهد بصرياً دون الحاجة إلى القطع (Cut)، وربط السبب بالنتيجة داخل نفس الكادر.',
+        interactiveType: 'rack-focus'
+      },
+      {
+        id: 'zoom-in',
+        en: 'Zoom In',
+        ar: 'التقريب البصري للداخل',
+        category: 'techniques',
+        summary: 'تغيير البعد البؤري للعدسة (Focal Length) من زاوية واسعة إلى مقربة مع بقاء الكاميرا ثابتة في مكانها.',
+        dramaticEffect: 'تسطيح العمق المكاني وضغط الخلفية نحو الشخصية، مما يعطي طابعاً مراقِباً أو متوتراً يختلف عن Dolly In.',
+        interactiveType: 'zoom-compare'
+      },
+      {
+        id: 'zoom-out',
+        en: 'Zoom Out',
+        ar: 'التبعيد البصري للخارج',
+        category: 'techniques',
+        summary: 'توسيع مجال رؤية العدسة تدريجياً دون تحريك الكاميرا للخلف، مما يوسع الكادر مع زيادة عمق الميدان.',
+        dramaticEffect: 'الانتقال من التركيز الضيق إلى رؤية السياق المحيط دفعة واحدة بإيقاع بصري متسارع.',
+        interactiveType: 'zoom-out'
+      },
+      {
+        id: 'whip-pan',
+        en: 'Whip Pan (Swish Pan)',
+        ar: 'التحريك الأفقي السريع الخاطف',
+        category: 'techniques',
+        summary: 'تدوير الكاميرا أفقياً بسرعة فائقة تخلق ضبابية حركة (Motion Blur) خطوطية تخفي الانتقال بين مشهدين.',
+        dramaticEffect: 'توليد طاقة إيقاعية عالية، كوميديا سريعة، أو انتقال زمني ومكاني ديناميكي دون قطع تقليدي.',
+        interactiveType: 'whip-pan'
+      },
+      {
+        id: 'dolly-zoom',
+        en: 'Dolly Zoom (Vertigo Effect)',
+        ar: 'تأثير دوللي زووم (الدوار)',
+        category: 'techniques',
+        summary: 'تحريك الكاميرا للخلف (Dolly Out) مع التقريب بالعدسة (Zoom In) في نفس اللحظة بحيث يبقى حجم الشخصية ثابتاً بينما تتمدد الخلفية.',
+        dramaticEffect: 'خلق صدمة بصرية ودوار نفسي يعكس لحظة الرعب، الإدراك المفاجئ، أو انهيار الواقع حول الشخصية.',
+        interactiveType: 'dolly-zoom'
+      },
+      {
+        id: 'deep-focus',
+        en: 'Deep Focus',
+        ar: 'التركيز العميق',
+        category: 'techniques',
+        summary: 'استخدام فتحة عدسة ضيقة (مثل f/11 أو f/16) وعدسة واسعة لإبقاء المقدمة والوسط والخلفية في وضوح تام معاً.',
+        dramaticEffect: 'يسمح بحدوث فعلين دراميين في مستويين مختلفين داخل اللقطة ويمنح المشاهد حرية استكشاف الكادر.',
+        interactiveType: 'dof-compare'
+      },
+      {
+        id: 'shallow-dof',
+        en: 'Shallow Depth of Field',
+        ar: 'عمق الميدان الضحل',
+        category: 'techniques',
+        summary: 'استخدام فتحة عدسة واسعة جداً (مثل f/1.2 أو f/1.4) لعزل الشخصية بوضوح حاد وتحويل الخلفية إلى بوكيه ناعم.',
+        dramaticEffect: 'عزل الشخصية عاطفياً عن العالم المحيط وتركيز 100% من انتباه المشاهد على تعابيرها.',
+        interactiveType: 'shallow-dof'
+      }
+    ];
+
+    const AI_PROMPT_LIBRARY = [
+      {
+        id: 'p1',
+        title: 'بورتريه درامي ذهبي في الاستوديو',
+        category: 'صور سينمائية احترافية',
+        angle: 'Three-Quarter Angle (45°)',
+        shotSize: 'Medium Close-Up (MCU)',
+        movement: 'Static Tripod',
+        lens: '85mm Anamorphic f/1.4',
+        lighting: 'Rembrandt Warm Key + Golden Rim Light',
+        composition: 'Rule of Thirds, Negative Space Left',
+        dof: 'Shallow Depth of Field (Creamy Bokeh)',
+        subject: 'Seasoned film director in charcoal blazer',
+        environment: 'Dark atmospheric cinema studio with subtle haze',
+        prompt: 'Three-quarter angle medium close-up portrait of a seasoned film director in a tailored charcoal blazer, Rembrandt warm key light with crisp golden rim light, rule of thirds composition with negative space on the left, dark atmospheric cinema studio with subtle volumetric haze, shot on 85mm anamorphic prime lens at f/1.4, shallow depth of field with creamy bokeh, Kodak Vision3 500T film grain, 8k photorealistic still'
+      },
+      {
+        id: 'p2',
+        title: 'مشهد حواري متوتر في غرفة التحقيق',
+        category: 'مشاهد حوارية',
+        angle: 'Over The Shoulder (OTS)',
+        shotSize: 'Medium Shot (MS)',
+        movement: 'Subtle Dolly Push-In',
+        lens: '50mm Cooke S4 Prime f/2.0',
+        lighting: 'Overhead Single Practical Tungsten Lamp',
+        composition: 'Foreground Shoulder Frame + Eye-Line Match',
+        dof: 'Shallow Focus on Listener',
+        subject: 'Two detectives seated across a metal table',
+        environment: 'Dimly lit moody interrogation room',
+        prompt: 'Over-the-shoulder (OTS) medium shot in a dimly lit interrogation room, blurred dark shoulder silhouette in foreground, sharp focus on a tense suspect seated across a worn metal table, overhead single practical tungsten lamp casting dramatic shadows, subtle dolly push-in, 50mm Cooke S4 lens at f/2.0, shallow depth of field, neo-noir cinema aesthetic, 8k'
+      },
+      {
+        id: 'p3',
+        title: 'مطاردة أكشن سريعة تحت المطر',
+        category: 'مشاهد أكشن',
+        angle: 'Low Angle (15° Upward)',
+        shotSize: 'Medium Long Shot (MLS)',
+        movement: 'Dynamic Tracking Shot',
+        lens: '24mm Wide Cinema Lens f/2.8',
+        lighting: 'High-Contrast Amber Streetlights & Cool Cyan Rain',
+        composition: 'Diagonal Leading Lines, Dynamic Motion',
+        dof: 'Medium Depth of Field',
+        subject: 'Action hero sprinting across wet asphalt',
+        environment: 'Rain-drenched urban alleyway at night',
+        prompt: 'Low angle medium long tracking shot of an action hero sprinting forward across rain-drenched urban asphalt at night, water droplets frozen in mid-air, high-contrast amber streetlights clashing with cool cyan reflections, diagonal leading lines, 24mm wide cinema lens at f/2.8, medium depth of field, kinetic motion blur in background, IMAX action cinematography, 8k'
+      },
+      {
+        id: 'p4',
+        title: 'لقاء رومانسي عند الساعة الذهبية',
+        category: 'مشاهد رومانسية',
+        angle: 'Eye Level',
+        shotSize: 'Close-Up (CU)',
+        movement: 'Slow 180° Orbit Arc Shot',
+        lens: '65mm Vintage Portrait Lens f/1.4',
+        lighting: 'Natural Golden Hour Backlight + Soft Bounce Fill',
+        composition: 'Intimate Two-Shot Framing, Warm Flare',
+        dof: 'Ultra-Shallow Depth of Field',
+        subject: 'Couple gazing at each other with emotional warmth',
+        environment: 'Rooftop terrace overlooking city skyline at sunset',
+        prompt: 'Eye-level intimate close-up with slow 180-degree orbit camera movement of a couple gazing at each other on a rooftop terrace at sunset, natural golden hour backlight creating warm lens flare and glowing hair rim light, soft bounce fill on faces, 65mm vintage cinema lens at f/1.4, ultra-shallow depth of field, dreamy romantic color palette, 8k'
+      },
+      {
+        id: 'p5',
+        title: 'مشهد تشويق وغموض في ممر مظلم',
+        category: 'مشاهد تشويق وغموض',
+        angle: 'Dutch Angle (20° Tilt)',
+        shotSize: 'Long Shot (LS)',
+        movement: 'Slow Creep Dolly In',
+        lens: '28mm Anamorphic Lens f/2.0',
+        lighting: 'Chiaroscuro Venetian Blind Shadows',
+        composition: 'Tilted Horizon, Tunnel Framing',
+        dof: 'Deep Focus Tension',
+        subject: 'Silhouette of a mysterious figure standing in doorway',
+        environment: 'Long shadowed corridor with volumetric fog',
+        prompt: 'Dutch angle 20-degree tilted long shot of a mysterious silhouette standing at the end of a long shadowed corridor, slow creeping dolly-in movement, chiaroscuro lighting slicing through volumetric fog, tilted horizon creating psychological dread, 28mm anamorphic lens at f/2.0, deep focus clarity, thriller film still, 8k'
+      },
+      {
+        id: 'p6',
+        title: 'لحظة انكسار وعزلة درامية',
+        category: 'مشاهد درامية',
+        angle: 'High Angle (40° Downward)',
+        shotSize: 'Long Shot (LS)',
+        movement: 'Slow Crane Pull-Up',
+        lens: '35mm Zeiss Master Prime f/2.8',
+        lighting: 'Isolated Top Spotlight in Pitch Darkness',
+        composition: 'Center-Weighted Isolation, Vast Negative Space',
+        dof: 'Medium-Deep Depth of Field',
+        subject: 'Musician seated alone beside a grand piano',
+        environment: 'Empty dark concert hall stage',
+        prompt: 'High angle 40-degree downward long shot with a slow crane pull-up of a solitary pianist seated beside a black grand piano on an empty concert stage, single isolated overhead spotlight surrounded by vast dark negative space, 35mm Zeiss Master Prime at f/2.8, poignant dramatic atmosphere, 8k'
+      },
+      {
+        id: 'p7',
+        title: 'لقطة معمارية وطبيعية ملحمية',
+        category: 'لقطات معمارية وطبيعية',
+        angle: "Bird's Eye View (90° Top-Down)",
+        shotSize: 'Extreme Long Shot (ELS)',
+        movement: 'Smooth Aerial Drone Glide',
+        lens: '24mm Rectilinear Wide f/5.6',
+        lighting: 'Low-Angle Dawn Sunlight Casting Long Shadows',
+        composition: 'Pure Geometric Symmetry, Golden Ratio Spiral',
+        dof: 'Deep Focus Edge-to-Edge Sharpness',
+        subject: 'Modernist desert pavilion and lone traveler',
+        environment: 'Sweeping golden sand dunes at sunrise',
+        prompt: '90-degree top-down bird\'s eye view extreme long shot captured via smooth aerial drone glide above a minimalist modernist desert pavilion surrounded by sweeping golden sand dunes at sunrise, low-angle dawn sunlight casting crisp geometric shadows, 24mm rectilinear wide lens at f/5.6, deep focus sharpness, Denis Villeneuve Dune inspired scale, 8k'
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        id: 'q1',
+        type: 'angle',
+        visualId: 'extreme-low-angle',
+        question: 'تأمل هذا الكادر السينمائي: تُوضع الكاميرا قريبة من الأرض وتنظر بزاوية حادة إلى الأعلى لإضفاء هيبة وسلطة مطلقة. ما اسم هذه الزاوية؟',
+        options: [
+          { id: 'a', text: 'الزاوية المرتفعة (High Angle)' },
+          { id: 'b', text: 'الزاوية شديدة الانخفاض (Extreme Low Angle)' },
+          { id: 'c', text: 'زاوية مستوى العين (Eye Level)' },
+          { id: 'd', text: 'زاوية عين الطائر (Bird\'s Eye View)' }
+        ],
+        correct: 'b',
+        explanation: 'صحيح! الزاوية شديدة الانخفاض (Extreme Low Angle) تُوضع قرب الأرض وتُوجَّه للأعلى بزاوية حادة لتعظيم الشخصية وإظهار قوتها.'
+      },
+      {
+        id: 'q2',
+        type: 'angle',
+        visualId: 'dutch-angle',
+        question: 'في مشاهد التوتر النفسي والارتباك، يُمال محور الكاميرا بحيث يصبح خط الأفق غير مستقيم كما في هذا الكادر. ماذا تُسمى هذه الزاوية؟',
+        options: [
+          { id: 'a', text: 'الزاوية المائلة / الهولندية (Dutch Angle)' },
+          { id: 'b', text: 'اللقطة الجانبية (Profile Shot)' },
+          { id: 'c', text: 'لقطة فوق الكتف (Over The Shoulder)' },
+          { id: 'd', text: 'زاوية الثلاثة أرباع (Three-Quarter Angle)' }
+        ],
+        correct: 'a',
+        explanation: 'أحسنت! الزاوية المائلة أو الهولندية (Dutch Angle) تكسر استقامة الأفق لتوليد شعور بعدم التوازن والتوتر الدرامي.'
+      },
+      {
+        id: 'q3',
+        type: 'shot',
+        visualId: 'medium-long-shot',
+        question: 'ما اسم حجم اللقطة الذي يُؤطّر الشخصية من أعلى الرأس حتى منتصف الفخذين أو الركبتين، ويُعرف تاريخياً باللقطة الأمريكية؟',
+        options: [
+          { id: 'a', text: 'اللقطة شديدة القرب (Extreme Close-Up)' },
+          { id: 'b', text: 'اللقطة العامة جداً (Extreme Long Shot)' },
+          { id: 'c', text: 'اللقطة المتوسطة الطويلة (Medium Long Shot)' },
+          { id: 'd', text: 'اللقطة القريبة (Close-Up)' }
+        ],
+        correct: 'c',
+        explanation: 'ممتاز! Medium Long Shot (أو Cowboy Shot) تؤطّر الشخصية من أعلى الرأس حتى الركبتين/منتصف الفخذ لإظهار تعابير الوجه وحركة اليدين معاً.'
+      },
+      {
+        id: 'q4',
+        type: 'angle',
+        visualId: 'birds-eye-view',
+        question: 'عندما تُعلَّق الكاميرا عمودياً بزاوية 90 درجة مباشرة فوق المشهد لتنظر إلى الأرض وتُظهر التكوين الهندسي للمكان، فإننا نستخدم:',
+        options: [
+          { id: 'a', text: 'زاوية عين الدودة (Worm\'s Eye View)' },
+          { id: 'b', text: 'زاوية عين الطائر (Bird\'s Eye View)' },
+          { id: 'c', text: 'اللقطة الأمامية (Frontal Shot)' },
+          { id: 'd', text: 'زاوية وجهة النظر (POV)' }
+        ],
+        correct: 'b',
+        explanation: 'إجابة دقيقة! زاوية عين الطائر (Bird\'s Eye View) تكون عمودية تماماً (90°) من الأعلى نحو الأسفل.'
+      },
+      {
+        id: 'q5',
+        type: 'movement',
+        movementId: 'dolly-in',
+        question: 'ما الفرق الجوهري عندما تتحرك الكاميرا بجسدها نحو الشخصية على قضبان (Dolly In) بدلاً من استخدام عدسة التقريب (Zoom In)؟',
+        options: [
+          { id: 'a', text: 'Dolly In يغيّر المنظور الفعلي ويشعر المشاهد بالاقتراب الحقيقي داخل المكان، بينما Zoom In يكبّر الصورة بصرياً فقط' },
+          { id: 'b', text: 'لا يوجد أي فرق بصري بينهما إطلاقاً' },
+          { id: 'c', text: 'Dolly In تُستخدم فقط في التصوير الجوي بالدرون' },
+          { id: 'd', text: 'Zoom In يحرك الكاميرا للأمام بسرعة عالية' }
+        ],
+        correct: 'a',
+        explanation: 'رائع! Dolly In يحرّك الكاميرا فيزيائياً في الفضاء فيتغير المنظور النسبي بين الشخصية والخلفية، أما Zoom In فيغيّر البعد البؤري للعدسة فقط.'
+      },
+      {
+        id: 'q6',
+        type: 'shot',
+        visualId: 'extreme-close-up',
+        question: 'أي حجم لقطة يُستخدم لتضخيم التوتر النفسي إلى أقصى حد عبر ملء الكادر بالعينين فقط أو بتفصيل دقيق في الوجه؟',
+        options: [
+          { id: 'a', text: 'اللقطة المتوسطة (Medium Shot)' },
+          { id: 'b', text: 'اللقطة الكاملة (Long Shot)' },
+          { id: 'c', text: 'اللقطة شديدة القرب (Extreme Close-Up)' },
+          { id: 'd', text: 'لقطة فوق الكتف (OTS)' }
+        ],
+        correct: 'c',
+        explanation: 'صحيح 100%! Extreme Close-Up (ECU) تركز على جزء دقيق مثل العينين لعزل المشاعر وتكثيف التوتر.'
+      }
+    ];
+
+    // =========================================================================
+    // 1.5 CUSTOM IMAGES — صور مخصصة بدلاً من لقطات الـ3D
+    // ضع الصورة داخل مجلد images/ بجانب هذا الملف، ثم أزل // من بداية السطر المناسب.
+    // أي عنصر بدون صورة هنا يبقى يعرض لقطة الـ3D تلقائياً. يفضّل صور 16:9.
+    // =========================================================================
+    const CUSTOM_IMAGES = {
+      // ── زوايا التصوير ──
+      // 'extreme-low-angle': 'images/extreme-low-angle.jpg',
+      // 'low-angle': 'images/low-angle.jpg',
+      // 'eye-level': 'images/eye-level.jpg',
+      // 'high-angle': 'images/high-angle.jpg',
+      // 'birds-eye-view': 'images/birds-eye-view.jpg',
+      // 'worms-eye-view': 'images/worms-eye-view.jpg',
+      // 'frontal-shot': 'images/frontal-shot.jpg',
+      // 'profile-shot': 'images/profile-shot.jpg',
+      // 'three-quarter-angle': 'images/three-quarter-angle.jpg',
+      // 'over-the-shoulder': 'images/over-the-shoulder.jpg',
+      // 'dutch-angle': 'images/dutch-angle.jpg',
+      // 'point-of-view': 'images/point-of-view.jpg',
+      // ── أحجام اللقطات ──
+      // 'extreme-long-shot': 'images/extreme-long-shot.jpg',
+      // 'long-shot': 'images/long-shot.jpg',
+      // 'medium-long-shot': 'images/medium-long-shot.jpg',
+      // 'medium-shot': 'images/medium-shot.jpg',
+      // 'medium-close-up': 'images/medium-close-up.jpg',
+      // 'close-up': 'images/close-up.jpg',
+      // 'extreme-close-up': 'images/extreme-close-up.jpg',
+      // 'insert-shot': 'images/insert-shot.jpg',
+      // ── صورة الواجهة الرئيسية ──
+      // 'hero-featured-frame': 'images/hero-featured-frame.jpg',
+      // ── المقارنة (يسار / يمين) ──
+      // 'cmp-left-low-vs-high': 'images/cmp-left-low-vs-high.jpg',
+      // 'cmp-right-low-vs-high': 'images/cmp-right-low-vs-high.jpg',
+      // 'cmp-left-eye-vs-dutch': 'images/cmp-left-eye-vs-dutch.jpg',
+      // 'cmp-right-eye-vs-dutch': 'images/cmp-right-eye-vs-dutch.jpg',
+      // 'cmp-left-cu-vs-ms': 'images/cmp-left-cu-vs-ms.jpg',
+      // 'cmp-right-cu-vs-ms': 'images/cmp-right-cu-vs-ms.jpg',
+      // 'cmp-left-dolly-vs-zoom': 'images/cmp-left-dolly-vs-zoom.jpg',
+      // 'cmp-right-dolly-vs-zoom': 'images/cmp-right-dolly-vs-zoom.jpg',
+    };
+
+    function getCustomImage(id) {
+      if (id.startsWith('modal-')) id = id.slice(6);
+      if (id.startsWith('quiz-')) {
+        const q = QUIZ_QUESTIONS.find((x) => 'quiz-' + x.id === id);
+        if (q) id = q.visualId;
+      }
+      return CUSTOM_IMAGES[id] || '';
+    }
+
+    // =========================================================================
+    // 2. HIGH-PRECISION 3D STUDIO RENDER ENGINE (OFFSCREEN SNAPSHOT + LIVE 3D)
+    // =========================================================================
+
+    function buildCinemaStudioScene(scene) {
+      scene.background = new THREE.Color(0x090b10);
+      scene.fog = new THREE.FogExp2(0x090b10, 0.042);
+
+      // Three-point dramatic studio lighting + overhead practical
+      const ambient = new THREE.AmbientLight(0x283044, 0.85);
+      scene.add(ambient);
+
+      // Warm Key Light (Golden Tungsten 3200K feel)
+      const keyLight = new THREE.SpotLight(0xffcf75, 2.6);
+      keyLight.position.set(3.2, 4.2, 3.5);
+      keyLight.angle = Math.PI / 4;
+      keyLight.penumbra = 0.55;
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.width = 1024;
+      keyLight.shadow.mapSize.height = 1024;
+      scene.add(keyLight);
+
+      // Cool Cinematic Fill Light (Teal/Blue 5600K contrast)
+      const fillLight = new THREE.DirectionalLight(0x4b7bec, 0.95);
+      fillLight.position.set(-4.0, 2.5, 2.5);
+      scene.add(fillLight);
+
+      // Strong Golden Rim / Hair Backlight
+      const rimLight = new THREE.SpotLight(0xf3c64f, 3.2);
+      rimLight.position.set(-1.5, 3.8, -3.5);
+      rimLight.angle = Math.PI / 3.5;
+      rimLight.penumbra = 0.4;
+      scene.add(rimLight);
+
+      // Studio Floor with Cinema Grid & Marks
+      const floorGeo = new THREE.PlaneGeometry(34, 34);
+      const floorMat = new THREE.MeshStandardMaterial({
+        color: 0x11141d,
+        roughness: 0.48,
+        metalness: 0.25
+      });
+      const floor = new THREE.Mesh(floorGeo, floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      const grid = new THREE.GridHelper(28, 28, 0xd4af37, 0x1f2433);
+      grid.position.y = 0.004;
+      grid.material.opacity = 0.35;
+      grid.material.transparent = true;
+      scene.add(grid);
+
+      // Actor's Golden T-Mark on floor
+      const markMat = new THREE.MeshBasicMaterial({ color: 0xd4af37 });
+      const markH = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.05), markMat);
+      markH.rotation.x = -Math.PI / 2;
+      markH.position.set(0, 0.008, 0.28);
+      scene.add(markH);
+      const markV = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.35), markMat);
+      markV.rotation.x = -Math.PI / 2;
+      markV.position.set(0, 0.008, 0.12);
+      scene.add(markV);
+
+      // Studio Architectural Pillars & Light Stands for Spatial Depth
+      const pillarMat = new THREE.MeshStandardMaterial({ color: 0x191e2b, roughness: 0.6, metalness: 0.4 });
+      const goldTrimMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.3, metalness: 0.8 });
+      const pillarPositions = [
+        [-4.2, -3.8], [4.2, -3.8], [-5.5, 1.5], [5.5, 1.5], [-3.8, 5.2], [3.8, 5.2]
+      ];
+      pillarPositions.forEach(([px, pz]) => {
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.45, 6.5, 0.45), pillarMat);
+        p.position.set(px, 3.25, pz);
+        p.castShadow = true;
+        p.receiveShadow = true;
+        scene.add(p);
+
+        const ring = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.5), goldTrimMat);
+        ring.position.set(px, 1.6, pz);
+        scene.add(ring);
+      });
+
+      // Overhead Studio Lighting Truss
+      const truss = new THREE.Mesh(new THREE.BoxGeometry(10, 0.18, 0.18), pillarMat);
+      truss.position.set(0, 5.4, -2.5);
+      scene.add(truss);
+
+      // Detailed Articulated Human Character (Director / Actor in Studio)
+      const character = new THREE.Group();
+      const suitMat = new THREE.MeshStandardMaterial({ color: 0x1e2433, roughness: 0.55, metalness: 0.15 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xd8a484, roughness: 0.48 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0x14161c, roughness: 0.7 });
+      const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+      const irisMat = new THREE.MeshBasicMaterial({ color: 0x2b4c7e });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0x0d0f14, roughness: 0.3, metalness: 0.3 });
+
+      // Legs
+      [-0.13, 0.13].forEach((lx) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.068, 0.86, 16), suitMat);
+        leg.position.set(lx, 0.45, 0);
+        leg.castShadow = true;
+        character.add(leg);
+
+        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.07, 0.24), shoeMat);
+        shoe.position.set(lx, 0.035, 0.05);
+        shoe.castShadow = true;
+        character.add(shoe);
+      });
+
+      // Torso (Jacket + White Shirt V-neck + Gold Lapel Pin)
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.62, 20), suitMat);
+      torso.scale.set(1.15, 1, 0.72);
+      torso.position.set(0, 1.16, 0);
+      torso.castShadow = true;
+      character.add(torso);
+
+      const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.32, 0.16), shirtMat);
+      shirt.position.set(0, 1.31, 0.09);
+      character.add(shirt);
+
+      const lapelPin = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 12), goldTrimMat);
+      lapelPin.position.set(0.11, 1.32, 0.155);
+      character.add(lapelPin);
+
+      // Shoulders & Arms
+      [-0.27, 0.27].forEach((ax, idx) => {
+        const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 16), suitMat);
+        shoulder.position.set(ax, 1.42, 0);
+        character.add(shoulder);
+
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.052, 0.56, 14), suitMat);
+        arm.position.set(ax * 1.04, 1.13, idx === 1 ? 0.06 : 0);
+        arm.rotation.x = idx === 1 ? -0.18 : 0.05;
+        arm.rotation.z = idx === 1 ? -0.06 : 0.06;
+        arm.castShadow = true;
+        character.add(arm);
+
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 12), skinMat);
+        hand.position.set(ax * 1.07, 0.84, idx === 1 ? 0.11 : -0.01);
+        character.add(hand);
+      });
+
+      // Neck
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.072, 0.14, 16), skinMat);
+      neck.position.set(0, 1.51, 0);
+      character.add(neck);
+
+      // Head Group (for accurate Eye-Level = 1.66m)
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 1.66, 0);
+
+      const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.135, 24, 24), skinMat);
+      cranium.scale.set(0.92, 1.12, 0.98);
+      cranium.castShadow = true;
+      headGroup.add(cranium);
+
+      // Styled Hair
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.142, 24, 24), hairMat);
+      hairCap.scale.set(0.95, 1.08, 1.02);
+      hairCap.position.set(0, 0.025, -0.015);
+      headGroup.add(hairCap);
+
+      // Nose & Brow Ridge for unmistakable 3D angle clarity
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.065, 12), skinMat);
+      nose.rotation.x = Math.PI / 2.2;
+      nose.position.set(0, -0.005, 0.135);
+      headGroup.add(nose);
+
+      // Eyes (Crucial for Eye-Level, Close-Up, and Extreme Close-Up!)
+      [-0.044, 0.044].forEach((ex) => {
+        const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.021, 14, 14), eyeWhiteMat);
+        eyeWhite.position.set(ex, 0.022, 0.118);
+        headGroup.add(eyeWhite);
+
+        const iris = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 12), irisMat);
+        iris.position.set(ex, 0.022, 0.132);
+        headGroup.add(iris);
+
+        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.01, 0.015), hairMat);
+        brow.position.set(ex, 0.046, 0.125);
+        headGroup.add(brow);
+      });
+
+      character.add(headGroup);
+      scene.add(character);
+
+      // Secondary OTS Foreground Character (Hidden by default, shown only for OTS)
+      const otsForeground = new THREE.Group();
+      const fgShoulder = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 20), new THREE.MeshStandardMaterial({ color: 0x0c0e14, roughness: 0.9 }));
+      fgShoulder.scale.set(1.3, 0.9, 0.8);
+      fgShoulder.position.set(0.55, 1.32, 1.65);
+      const fgHead = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 20), new THREE.MeshStandardMaterial({ color: 0x0c0e14, roughness: 0.9 }));
+      fgHead.scale.set(0.95, 1.15, 1.0);
+      fgHead.position.set(0.42, 1.66, 1.62);
+      otsForeground.add(fgShoulder, fgHead);
+      otsForeground.visible = false;
+      scene.add(otsForeground);
+
+      // Insert Prop (Cinema Clapperboard & Watch on Director's Pedestal - shown for Insert Shot)
+      const insertGroup = new THREE.Group();
+      const table = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.75, 0.7), pillarMat);
+      table.position.set(0.85, 0.375, 0.75);
+      const slateBody = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.025), new THREE.MeshStandardMaterial({ color: 0x111318, roughness: 0.35 }));
+      slateBody.position.set(0.85, 0.88, 0.75);
+      slateBody.rotation.y = -0.35;
+      const slateTop = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.045, 0.028), goldTrimMat);
+      slateTop.position.set(0.85, 1.02, 0.75);
+      slateTop.rotation.y = -0.35;
+      slateTop.rotation.z = 0.18;
+      insertGroup.add(table, slateBody, slateTop);
+      insertGroup.visible = false;
+      scene.add(insertGroup);
+
+      return { scene, character, headGroup, otsForeground, insertGroup };
+    }
+
+    // Singleton offscreen snapshot generator so every angle/shot card gets an exact, crystal-clear 3D studio frame!
+    const snapshotCache = {};
+    let sharedRenderer = null;
+    let sharedStudio = null;
+
+    function renderStudioSnapshot(key, camParams, width = 640, height = 360) {
+      const cacheKey = `${key}_${width}x${height}_${JSON.stringify(camParams)}`;
+      if (snapshotCache[cacheKey]) return snapshotCache[cacheKey];
+
+      if (!sharedRenderer) {
+        sharedRenderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+        sharedRenderer.shadowMap.enabled = true;
+        sharedRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+        sharedRenderer.toneMappingExposure = 1.15;
+        const s = new THREE.Scene();
+        sharedStudio = buildCinemaStudioScene(s);
+      }
+
+      sharedRenderer.setSize(width, height);
+      const camera = new THREE.PerspectiveCamera(camParams.fov || 40, width / height, 0.1, 100);
+
+      // Toggle special props
+      sharedStudio.otsForeground.visible = !!camParams.hasOtsForeground;
+      sharedStudio.insertGroup.visible = !!camParams.isInsert;
+      sharedStudio.character.visible = !camParams.isInsert;
+
+      const targetY = camParams.isInsert ? 0.92 : (camParams.height > 4.5 ? 0.5 : (camParams.distance < 1.6 ? 1.64 : 1.25));
+      const target = camParams.isInsert ? new THREE.Vector3(0.85, 0.92, 0.75) : new THREE.Vector3(0, targetY, 0);
+
+      const azRad = THREE.MathUtils.degToRad(camParams.azimuth || 0);
+      const dist = Math.max(0.35, camParams.distance || 3.0);
+      const camX = target.x + Math.sin(azRad) * dist;
+      const camZ = target.z + Math.cos(azRad) * dist;
+      const camY = camParams.height !== undefined ? camParams.height : 1.62;
+
+      camera.position.set(camX, camY, camZ);
+
+      if (camParams.pitch !== undefined && Math.abs(camParams.pitch) > 75) {
+        camera.lookAt(0, 0, 0);
+      } else {
+        camera.lookAt(target);
+        if (camParams.pitch) {
+          // Fine-tune pitch offset relative to lookAt
+          const pitchAdjust = THREE.MathUtils.degToRad(camParams.pitch) * 0.25;
+          camera.rotation.x += pitchAdjust;
+        }
+      }
+
+      if (camParams.roll) {
+        camera.rotateZ(THREE.MathUtils.degToRad(camParams.roll));
+      }
+
+      sharedRenderer.render(sharedStudio.scene, camera);
+      const dataUrl = sharedRenderer.domElement.toDataURL('image/jpeg', 0.9);
+      snapshotCache[cacheKey] = dataUrl;
+      return dataUrl;
+    }
+
+    // Reusable Viewfinder Frame Component for Angles & Shot Sizes
+    function CinemaFramePreview({ id, labelEn, lens = '50mm', camParams, badgeText, showBodyGuide = false, bodyCoverage = '' }) {
+      const customImage = getCustomImage(id);
+      const [imgSrc, setImgSrc] = useState('');
+
+      useEffect(() => {
+        if (customImage) return;
+        try {
+          const url = renderStudioSnapshot(id, camParams, 640, 360);
+          setImgSrc(url);
+        } catch (err) {
+          console.error('Render snapshot error:', err);
+        }
+      }, [id, camParams, customImage]);
+
+      return (
+        <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-obsidian border border-slate-800 group-hover:border-gold/50 transition-all">
+          {(customImage || imgSrc) ? (
+            <img
+              src={customImage || imgSrc}
+              alt={labelEn}
+              className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${camParams.hasOtsForeground ? 'contrast-105' : ''}`}
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-xs text-slate-500">
+              جاري تصيير الكادر السينمائي...
+            </div>
+          )}
+
+          {/* Subtle Cinema Viewfinder HUD Overlay */}
+          <div className="pointer-events-none absolute inset-0 p-2.5 flex flex-col justify-between">
+            {/* Rule of thirds subtle lines */}
+            <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 opacity-20">
+              <div className="border-r border-b border-white/40"></div>
+              <div className="border-r border-b border-white/40"></div>
+              <div className="border-b border-white/40"></div>
+              <div className="border-r border-b border-white/40"></div>
+              <div className="border-r border-b border-white/40"></div>
+              <div className="border-b border-white/40"></div>
+              <div className="border-r border-white/40"></div>
+              <div className="border-r border-white/40"></div>
+              <div></div>
+            </div>
+
+            {/* Top HUD */}
+            <div className="relative z-10 flex items-center justify-between text-[10px] font-mono">
+              <span className="px-2 py-0.5 rounded bg-black/70 text-gold border border-gold/30 backdrop-blur-sm">
+                {badgeText || labelEn}
+              </span>
+              <span className="px-2 py-0.5 rounded bg-black/70 text-slate-300 backdrop-blur-sm flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-rec"></span>
+                {lens}
+              </span>
+            </div>
+
+            {/* Bottom HUD */}
+            <div className="relative z-10 flex items-center justify-between text-[10px] font-mono text-slate-300/90">
+              <span className="bg-black/60 px-1.5 py-0.5 rounded">24 FPS • 180°</span>
+              {camParams.roll !== 0 && (
+                <span className="bg-amber-500/20 text-gold px-1.5 py-0.5 rounded border border-gold/40">
+                  ROLL {camParams.roll}°
+                </span>
+              )}
+              <span className="bg-black/60 px-1.5 py-0.5 rounded">H:{camParams.height}m</span>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 3. INTERACTIVE CAMERA MOVEMENT ANIMATED TRAJECTORY VISUALIZER
+    // =========================================================================
+
+    function MovementTrajectoryVisualizer({ movementId }) {
+      const [playing, setPlaying] = useState(true);
+      const [progress, setProgress] = useState(0);
+
+      useEffect(() => {
+        if (!playing) return;
+        let raf;
+        let start = performance.now();
+        const loop = (now) => {
+          const t = ((now - start) / 2800) % 1;
+          setProgress(t);
+          raf = requestAnimationFrame(loop);
+        };
+        raf = requestAnimationFrame(loop);
+        return () => cancelAnimationFrame(raf);
+      }, [playing, movementId]);
+
+      const ease = 0.5 - 0.5 * Math.cos(progress * Math.PI * 2);
+
+      // Compute camera icon position & rotation for each of the 9 movements
+      const getRigState = () => {
+        switch (movementId) {
+          case 'pan':
+            return { x: 160, y: 125, rot: -35 + ease * 70, label: 'دوران أفقي حول المحور (Yaw)' };
+          case 'tilt':
+            return { x: 80, y: 95, rot: 25 - ease * 50, label: 'إمالة رأسية للأعلى والأسفل (Pitch)' };
+          case 'dolly-in':
+            return { x: 65 + ease * 115, y: 95, rot: 0, label: 'تقدم فيزيائي على القضبان نحو الهدف' };
+          case 'dolly-out':
+            return { x: 180 - ease * 115, y: 95, rot: 0, label: 'تراجع فيزيائي للخلف لكشف المكان' };
+          case 'tracking-shot':
+            return { x: 75 + ease * 170, y: 125, rot: -90, label: 'حركة موازية متزامنة مع الشخصية' };
+          case 'crane-shot':
+            return { x: 70 + ease * 70, y: 135 - ease * 90, rot: ease * 25, label: 'قوس صعود وهبوط عبر ذراع الرافعة' };
+          case 'handheld':
+            return {
+              x: 95 + Math.sin(progress * Math.PI * 10) * 6 + ease * 40,
+              y: 95 + Math.cos(progress * Math.PI * 14) * 5,
+              rot: Math.sin(progress * Math.PI * 12) * 6,
+              label: 'اهتزاز عضوي محمول على الكتف'
+            };
+          case 'orbit-shot': {
+            const angle = progress * Math.PI * 2;
+            const cx = 160 + Math.cos(angle) * 65;
+            const cy = 90 + Math.sin(angle) * 52;
+            const deg = (angle * 180) / Math.PI + 180;
+            return { x: cx, y: cy, rot: deg, label: 'مسار دائري 360° حول مركز المشهد' };
+          }
+          case 'aerial-shot':
+            return { x: 50 + progress * 220, y: 42 + Math.sin(progress * Math.PI * 2) * 10, rot: 22, label: 'تحليق جوي مرتفع فوق البيئة' };
+          default:
+            return { x: 90, y: 95, rot: 0, label: '' };
+        }
+      };
+
+      const rig = getRigState();
+      const subjectX = movementId === 'tracking-shot' ? 75 + ease * 170 : (movementId === 'orbit-shot' || movementId === 'pan' ? 160 : 245);
+      const subjectY = movementId === 'pan' ? 50 : (movementId === 'orbit-shot' ? 90 : 95);
+
+      return (
+        <div className="bg-obsidian/90 border border-slate-800 rounded-xl p-3 relative overflow-hidden">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] font-mono text-gold">{rig.label}</span>
+            <button
+              onClick={() => setPlaying(!playing)}
+              className="text-[11px] px-2.5 py-0.5 rounded bg-panel hover:bg-gold hover:text-obsidian text-slate-200 transition-colors"
+            >
+              {playing ? 'إيقاف مؤقت' : 'تشغيل المحاكاة'}
+            </button>
+          </div>
+
+          <svg viewBox="0 0 320 175" className="w-full h-40 rounded-lg bg-[#0b0d14] border border-slate-800/70">
+            {/* Grid */}
+            <defs>
+              <pattern id={`grid-${movementId}`} width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(212,175,55,0.08)" strokeWidth="1" />
+              </pattern>
+            </defs>
+            <rect width="320" height="175" fill={`url(#grid-${movementId})`} />
+
+            {/* Trajectory Track Path */}
+            {(movementId === 'dolly-in' || movementId === 'dolly-out') && (
+              <line x1="65" y1="95" x2="185" y2="95" stroke="#D4AF37" strokeWidth="2" strokeDasharray="5 4" />
+            )}
+            {movementId === 'tracking-shot' && (
+              <>
+                <line x1="75" y1="125" x2="245" y2="125" stroke="#D4AF37" strokeWidth="2" strokeDasharray="5 4" />
+                <line x1="75" y1="70" x2="245" y2="70" stroke="#64748B" strokeWidth="1.5" strokeDasharray="3 3" />
+              </>
+            )}
+            {movementId === 'crane-shot' && (
+              <path d="M 70 135 Q 95 65 145 45" fill="none" stroke="#D4AF37" strokeWidth="2" strokeDasharray="5 4" />
+            )}
+            {movementId === 'orbit-shot' && (
+              <ellipse cx="160" cy="90" rx="65" ry="52" fill="none" stroke="#D4AF37" strokeWidth="1.8" strokeDasharray="5 4" />
+            )}
+            {movementId === 'aerial-shot' && (
+              <path d="M 45 42 Q 160 25 275 45" fill="none" stroke="#D4AF37" strokeWidth="2" strokeDasharray="5 4" />
+            )}
+
+            {/* Subject Node */}
+            {movementId !== 'aerial-shot' && (
+              <g transform={`translate(${subjectX}, ${movementId === 'tracking-shot' ? 70 : subjectY})`}>
+                <circle r="14" fill="rgba(212,175,55,0.14)" stroke="#D4AF37" strokeWidth="1.5" />
+                <circle r="5" fill="#F8FAFC" />
+                <text y="26" textAnchor="middle" fill="#94A3B8" fontSize="9" fontFamily="Cairo">الشخصية</text>
+              </g>
+            )}
+
+            {/* Moving Camera Rig + FOV Cone */}
+            <g transform={`translate(${rig.x}, ${rig.y}) rotate(${rig.rot})`}>
+              {/* FOV Cone */}
+              <polygon points="12,0 68,-24 68,24" fill="rgba(212, 175, 55, 0.18)" stroke="rgba(212, 175, 55, 0.45)" strokeWidth="1" />
+              {/* Camera Body */}
+              <rect x="-12" y="-8" width="22" height="16" rx="3" fill="#D4AF37" />
+              <polygon points="10,-5 16,-8 16,8 10,5" fill="#F3D066" />
+              <circle cx="-4" cy="-11" r="4" fill="#9E7E1E" />
+              <circle cx="4" cy="-11" r="4" fill="#9E7E1E" />
+            </g>
+          </svg>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 4. INTERACTIVE CINEMATIC TECHNIQUES LAB (RACK FOCUS, DOLLY ZOOM, DOF...)
+    // =========================================================================
+
+    function TechniqueInteractiveDemo({ technique }) {
+      const [sliderVal, setSliderVal] = useState(50);
+
+      if (technique.interactiveType === 'rack-focus') {
+        const fgBlur = (sliderVal / 100) * 10;
+        const bgBlur = ((100 - sliderVal) / 100) * 10;
+        return (
+          <div className="space-y-3">
+            <div className="relative h-48 rounded-xl overflow-hidden bg-gradient-to-br from-[#0e111a] to-[#1a1f2e] border border-slate-800 flex items-center justify-between px-6">
+              {/* Background Character */}
+              <div
+                style={{ filter: `blur(${bgBlur.toFixed(1)}px)`, transform: `scale(${1 + (100 - sliderVal) * 0.0005})` }}
+                className="flex flex-col items-center transition-all duration-75"
+              >
+                <div className="w-16 h-16 rounded-full bg-gradient-to-b from-amber-200/80 to-amber-700/60 border-2 border-gold/60 flex items-center justify-center text-obsidian font-bold text-xs">
+                  الخلفية
+                </div>
+                <div className="w-24 h-16 rounded-t-2xl bg-slate-700/80 mt-1"></div>
+                <span className="text-[10px] font-mono text-gold mt-1">BG: {sliderVal > 60 ? 'IN FOCUS' : 'BOKEH'}</span>
+              </div>
+
+              {/* Foreground Object */}
+              <div
+                style={{ filter: `blur(${fgBlur.toFixed(1)}px)`, transform: `scale(${1.15 - sliderVal * 0.0005})` }}
+                className="flex flex-col items-center transition-all duration-75"
+              >
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-gold-dark to-gold-light shadow-xl flex flex-col items-center justify-center text-obsidian font-extrabold text-xs">
+                  <span>المقدمة</span>
+                  <span className="text-[9px] font-mono">0.8m</span>
+                </div>
+                <span className="text-[10px] font-mono text-slate-300 mt-1">FG: {sliderVal < 40 ? 'IN FOCUS' : 'BOKEH'}</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 text-xs">
+              <span className="text-slate-400">التركيز على المقدمة</span>
+              <input type="range" min="0" max="100" value={sliderVal} onChange={(e) => setSliderVal(Number(e.target.value))} className="flex-1" />
+              <span className="text-gold">التركيز على الخلفية</span>
+            </div>
+          </div>
+        );
+      }
+
+      if (technique.interactiveType === 'dolly-zoom') {
+        const bgScale = 0.75 + (sliderVal / 100) * 0.95;
+        return (
+          <div className="space-y-3">
+            <div className="relative h-48 rounded-xl overflow-hidden bg-obsidian border border-slate-800 flex items-center justify-center">
+              {/* Expanding/Contracting Tunnel Background */}
+              <div
+                style={{ transform: `scale(${bgScale})` }}
+                className="absolute inset-0 flex items-center justify-center transition-transform duration-75"
+              >
+                <div className="w-72 h-40 border-2 border-gold/30 rounded-lg flex items-center justify-center">
+                  <div className="w-52 h-28 border-2 border-gold/45 rounded-lg flex items-center justify-center">
+                    <div className="w-32 h-16 border border-gold/60 rounded"></div>
+                  </div>
+                </div>
+              </div>
+              {/* Constant Size Subject */}
+              <div className="relative z-10 flex flex-col items-center">
+                <div className="w-12 h-12 rounded-full bg-slate-200 border-2 border-gold shadow-lg"></div>
+                <div className="w-20 h-14 rounded-t-2xl bg-slate-800 border-t border-gold/50 mt-1"></div>
+                <span className="mt-1 px-2 py-0.5 rounded bg-black/80 text-[10px] font-mono text-gold">
+                  حجم الشخصية ثابت • الخلفية تتمدد
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 text-xs">
+              <span className="text-slate-400">24mm (قريب)</span>
+              <input type="range" min="0" max="100" value={sliderVal} onChange={(e) => setSliderVal(Number(e.target.value))} className="flex-1" />
+              <span className="text-gold">100mm (بعيد + Zoom)</span>
+            </div>
+          </div>
+        );
+      }
+
+      if (technique.interactiveType === 'dof-compare' || technique.interactiveType === 'shallow-dof') {
+        const isDeepDefault = technique.interactiveType === 'deep-focus';
+        const apertureBlur = isDeepDefault ? ((100 - sliderVal) / 100) * 9 : (sliderVal / 100) * 11;
+        return (
+          <div className="space-y-3">
+            <div className="relative h-48 rounded-xl overflow-hidden bg-gradient-to-r from-[#0b0d13] via-[#151926] to-[#0b0d13] border border-slate-800 flex items-center justify-around px-4">
+              {/* Background Elements */}
+              <div style={{ filter: `blur(${apertureBlur.toFixed(1)}px)` }} className="flex gap-3">
+                <div className="w-10 h-28 bg-amber-500/30 border border-gold/40 rounded"></div>
+                <div className="w-10 h-20 bg-blue-500/30 border border-blue-400/40 rounded self-end"></div>
+              </div>
+              {/* Main Subject */}
+              <div className="flex flex-col items-center z-10">
+                <div className="w-14 h-14 rounded-full bg-amber-200/90 border-2 border-gold"></div>
+                <div className="w-22 h-16 px-6 rounded-t-xl bg-slate-800 mt-1"></div>
+                <span className="text-[10px] font-mono text-gold mt-1">
+                  {apertureBlur < 2 ? 'f/16 Deep Focus' : 'f/1.4 Shallow DOF'}
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 text-xs">
+              <span className="text-slate-400">{isDeepDefault ? 'f/1.4 ضحل' : 'f/16 عميق'}</span>
+              <input type="range" min="0" max="100" value={sliderVal} onChange={(e) => setSliderVal(Number(e.target.value))} className="flex-1" />
+              <span className="text-gold">{isDeepDefault ? 'f/16 عميق' : 'f/1.2 ضحل جداً'}</span>
+            </div>
+          </div>
+        );
+      }
+
+      // Zoom In / Zoom Out / Whip Pan Interactive Preview
+      const isWhip = technique.interactiveType === 'whip-pan';
+      const isZoomOut = technique.interactiveType === 'zoom-out';
+      const zoomScale = isZoomOut ? 1.65 - (sliderVal / 100) * 0.65 : 1 + (sliderVal / 100) * 0.75;
+
+      return (
+        <div className="space-y-3">
+          <div className="relative h-48 rounded-xl overflow-hidden bg-obsidian border border-slate-800 flex items-center justify-center">
+            <div
+              style={{
+                transform: isWhip ? `translateX(${(sliderVal - 50) * 1.4}px)` : `scale(${zoomScale})`,
+                filter: isWhip ? `blur(${Math.abs(sliderVal - 50) * 0.25}px)` : 'none'
+              }}
+              className="flex flex-col items-center transition-transform duration-75"
+            >
+              <div className="w-16 h-16 rounded-full bg-gradient-to-b from-amber-200 to-amber-600 border-2 border-gold"></div>
+              <div className="w-28 h-16 rounded-t-2xl bg-slate-800 border-t border-gold/40 mt-1"></div>
+            </div>
+            <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/75 text-[10px] font-mono text-gold">
+              {isWhip ? `سرعة التدوير: ${Math.abs(sliderVal - 50) * 2}%` : `البعد البؤري: ${Math.round(24 + (isZoomOut ? 100 - sliderVal : sliderVal) * 0.85)}mm`}
+            </span>
+          </div>
+          <div className="flex items-center gap-3 text-xs">
+            <span className="text-slate-400">{isWhip ? 'يمين' : 'بداية اللقطة'}</span>
+            <input type="range" min="0" max="100" value={sliderVal} onChange={(e) => setSliderVal(Number(e.target.value))} className="flex-1" />
+            <span className="text-gold">{isWhip ? 'يسار خاطف' : 'نهاية اللقطة'}</span>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 5. LIVE INTERACTIVE 3D CAMERA SIMULATOR (THREE.JS REAL-TIME VIEWPORT)
+    // =========================================================================
+
+    function Interactive3DSimulator() {
+      const mountRef = useRef(null);
+      const cameraRef = useRef(null);
+      const studioRef = useRef(null);
+
+      const [height, setHeight] = useState(1.62);
+      const [azimuth, setAzimuth] = useState(25);
+      const [distance, setDistance] = useState(3.1);
+      const [pitch, setPitch] = useState(0);
+      const [roll, setRoll] = useState(0);
+      const [fov, setFov] = useState(40);
+      const [showGrid, setShowGrid] = useState(true);
+
+      // Drag to orbit directly inside 3D viewport
+      const isDragging = useRef(false);
+      const prevMouse = useRef({ x: 0, y: 0 });
+
+      useEffect(() => {
+        const container = mountRef.current;
+        if (!container) return;
+
+        const width = container.clientWidth || 800;
+        const heightPx = container.clientHeight || 460;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(width, heightPx);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.18;
+
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+
+        const scene = new THREE.Scene();
+        const studio = buildCinemaStudioScene(scene);
+        studioRef.current = studio;
+
+        const camera = new THREE.PerspectiveCamera(40, width / heightPx, 0.1, 100);
+        cameraRef.current = camera;
+
+        const handleResize = () => {
+          if (!container) return;
+          const w = container.clientWidth;
+          const h = container.clientHeight;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        };
+        window.addEventListener('resize', handleResize);
+
+        let animId;
+        const animate = () => {
+          animId = requestAnimationFrame(animate);
+          // Subtle breathing idle animation on the actor
+          if (studio.headGroup) {
+            studio.headGroup.position.y = 1.66 + Math.sin(performance.now() * 0.002) * 0.006;
+          }
+          renderer.render(scene, camera);
+        };
+        animate();
+
+        return () => {
+          cancelAnimationFrame(animId);
+          window.removeEventListener('resize', handleResize);
+          renderer.dispose();
+        };
+      }, []);
+
+      // Update 3D Camera whenever sliders change
+      useEffect(() => {
+        const cam = cameraRef.current;
+        if (!cam) return;
+
+        cam.fov = fov;
+        cam.updateProjectionMatrix();
+
+        const targetY = height > 4.6 ? 0.4 : (distance < 1.5 ? 1.64 : 1.28);
+        const target = new THREE.Vector3(0, targetY, 0);
+
+        const azRad = THREE.MathUtils.degToRad(azimuth);
+        const camX = Math.sin(azRad) * distance;
+        const camZ = Math.cos(azRad) * distance;
+
+        cam.position.set(camX, height, camZ);
+        cam.lookAt(target);
+
+        if (pitch !== 0) {
+          cam.rotation.x += THREE.MathUtils.degToRad(pitch) * 0.35;
+        }
+        if (roll !== 0) {
+          cam.rotateZ(THREE.MathUtils.degToRad(roll));
+        }
+      }, [height, azimuth, distance, pitch, roll, fov]);
+
+      // Automatically classify active Angle & Shot Size in real time
+      const classification = useMemo(() => {
+        let angleName = 'Eye Level — زاوية مستوى العين';
+        if (Math.abs(roll) >= 10) {
+          angleName = `Dutch Angle (${roll}°) — الزاوية المائلة / الهولندية`;
+        } else if (height >= 4.7) {
+          angleName = "Bird's Eye View — زاوية عين الطائر";
+        } else if (height >= 2.35) {
+          angleName = 'High Angle — الزاوية المرتفعة';
+        } else if (height <= 0.22) {
+          angleName = "Worm's Eye View — زاوية عين الدودة";
+        } else if (height <= 0.55) {
+          angleName = 'Extreme Low Angle — الزاوية شديدة الانخفاض';
+        } else if (height <= 1.05) {
+          angleName = 'Low Angle — الزاوية المنخفضة';
+        } else {
+          const normAz = ((azimuth % 360) + 360) % 360;
+          const symAz = normAz > 180 ? 360 - normAz : normAz;
+          if (symAz >= 75 && symAz <= 105) {
+            angleName = 'Profile Shot — اللقطة الجانبية';
+          } else if (symAz >= 25 && symAz < 75) {
+            angleName = 'Three-Quarter Angle — زاوية الثلاثة أرباع';
+          } else if (symAz < 25) {
+            angleName = 'Frontal / Eye Level — اللقطة الأمامية بمستوى العين';
+          } else {
+            angleName = 'Back / Reverse Angle — زاوية خلفية';
+          }
+        }
+
+        let shotName = 'Medium Shot (MS) — اللقطة المتوسطة';
+        if (distance <= 1.05) shotName = 'Extreme Close-Up (ECU) — شديدة القرب';
+        else if (distance <= 1.65) shotName = 'Close-Up (CU) — اللقطة القريبة';
+        else if (distance <= 2.3) shotName = 'Medium Close-Up (MCU) — متوسطة قريبة';
+        else if (distance <= 3.15) shotName = 'Medium Shot (MS) — اللقطة المتوسطة';
+        else if (distance <= 4.1) shotName = 'Medium Long Shot (MLS) — متوسطة طويلة';
+        else if (distance <= 6.2) shotName = 'Long Shot (LS) — اللقطة الكاملة';
+        else shotName = 'Extreme Long Shot (ELS) — عامة جداً';
+
+        return { angleName, shotName };
+      }, [height, azimuth, distance, roll]);
+
+      const resetCamera = () => {
+        setHeight(1.62);
+        setAzimuth(25);
+        setDistance(3.1);
+        setPitch(0);
+        setRoll(0);
+        setFov(40);
+      };
+
+      const applyPreset = (params) => {
+        setHeight(params.height);
+        setAzimuth(params.azimuth);
+        setDistance(params.distance);
+        setPitch(params.pitch || 0);
+        setRoll(params.roll || 0);
+        setFov(params.fov || 40);
+      };
+
+      // Mouse & Touch Viewport Drag Handlers
+      const onPointerDown = (e) => {
+        isDragging.current = true;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        prevMouse.current = { x: clientX, y: clientY };
+      };
+      const onPointerMove = (e) => {
+        if (!isDragging.current) return;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const dx = clientX - prevMouse.current.x;
+        const dy = clientY - prevMouse.current.y;
+        prevMouse.current = { x: clientX, y: clientY };
+        setAzimuth((a) => Math.round((a - dx * 0.45 + 360) % 360));
+        setHeight((h) => Math.max(0.12, Math.min(6.0, Number((h + dy * 0.015).toFixed(2)))));
+      };
+      const onPointerUp = () => {
+        isDragging.current = false;
+      };
+
+      return (
+        <div className="bg-charcoal border border-slate-800 rounded-2xl overflow-hidden shadow-2xl gold-glow">
+          {/* Top Preset Quick Bar */}
+          <div className="bg-studio/90 border-b border-slate-800 p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-gold"></span>
+              <span className="font-bold text-sm text-white">قوالب سريعة للتجربة الفورية:</span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { label: 'Extreme Low', p: CAMERA_ANGLES[0].camParams },
+                { label: 'Low Angle', p: CAMERA_ANGLES[1].camParams },
+                { label: 'Eye Level', p: CAMERA_ANGLES[2].camParams },
+                { label: 'High Angle', p: CAMERA_ANGLES[3].camParams },
+                { label: "Bird's Eye", p: CAMERA_ANGLES[4].camParams },
+                { label: "Worm's Eye", p: CAMERA_ANGLES[5].camParams },
+                { label: 'Profile 90°', p: CAMERA_ANGLES[7].camParams },
+                { label: 'Dutch Tilt', p: CAMERA_ANGLES[10].camParams },
+                { label: 'Close-Up', p: SHOT_SIZES[5].camParams }
+              ].map((item) => (
+                <button
+                  key={item.label}
+                  onClick={() => applyPreset(item.p)}
+                  className="px-2.5 py-1 rounded-lg text-xs font-mono bg-panel hover:bg-gold hover:text-obsidian text-slate-200 border border-slate-700/80 transition-all"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            {/* 3D Interactive Viewport (8 cols) */}
+            <div className="lg:col-span-8 relative bg-obsidian min-h-[380px] sm:min-h-[470px] select-none">
+              <div
+                ref={mountRef}
+                onMouseDown={onPointerDown}
+                onMouseMove={onPointerMove}
+                onMouseUp={onPointerUp}
+                onMouseLeave={onPointerUp}
+                onTouchStart={onPointerDown}
+                onTouchMove={onPointerMove}
+                onTouchEnd={onPointerUp}
+                className="w-full h-full min-h-[380px] sm:min-h-[470px] cursor-grab active:cursor-grabbing"
+              />
+
+              {/* Cinema Viewfinder Overlay */}
+              <div className="pointer-events-none absolute inset-0 p-4 flex flex-col justify-between">
+                {showGrid && (
+                  <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 opacity-25">
+                    <div className="border-r border-b border-gold/50"></div>
+                    <div className="border-r border-b border-gold/50"></div>
+                    <div className="border-b border-gold/50"></div>
+                    <div className="border-r border-b border-gold/50"></div>
+                    <div className="border-r border-b border-gold/50"></div>
+                    <div className="border-b border-gold/50"></div>
+                    <div className="border-r border-gold/50"></div>
+                    <div className="border-r border-gold/50"></div>
+                    <div></div>
+                  </div>
+                )}
+
+                {/* Live Active Angle & Shot Badge */}
+                <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+                  <div className="bg-black/80 backdrop-blur-md border border-gold/50 rounded-xl px-3.5 py-2 shadow-lg">
+                    <div className="text-[11px] text-slate-400">الزاوية المكتشفة تلقائياً:</div>
+                    <div className="text-sm sm:text-base font-extrabold text-gold">{classification.angleName}</div>
+                    <div className="text-xs text-slate-200 mt-0.5">{classification.shotName}</div>
+                  </div>
+
+                  <div className="bg-black/75 backdrop-blur-md border border-slate-700 rounded-lg px-3 py-1.5 font-mono text-xs text-slate-200 flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-red-500 animate-rec"></span>
+                    <span>REC • {Math.round(1400 / fov)}mm • 24fps</span>
+                  </div>
+                </div>
+
+                {/* Bottom Telemetry Bar */}
+                <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono bg-black/75 backdrop-blur-md border border-slate-800 rounded-lg px-3 py-1.5 text-slate-300">
+                  <span>اسحب بالماوس أو الإصبع داخل المشهد للدوران الحر</span>
+                  <div className="flex gap-3 text-gold">
+                    <span>H: {height.toFixed(2)}m</span>
+                    <span>AZ: {azimuth}°</span>
+                    <span>DIST: {distance.toFixed(1)}m</span>
+                    <span>ROLL: {roll}°</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Interactive Controls Panel (4 cols) */}
+            <div className="lg:col-span-4 bg-studio p-5 border-t lg:border-t-0 lg:border-r border-slate-800 flex flex-col justify-between space-y-4">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-bold text-white text-base">وحدة التحكم بالكاميرا</h4>
+                  <button
+                    onClick={() => setShowGrid(!showGrid)}
+                    className={`text-xs px-2.5 py-1 rounded border transition-colors ${showGrid ? 'bg-gold/20 border-gold text-gold' : 'bg-panel border-slate-700 text-slate-400'}`}
+                  >
+                    شبكة الأثلاث
+                  </button>
+                </div>
+
+                {/* Height */}
+                <div>
+                  <div className="flex justify-between text-xs mb-1">
+                    <span className="text-slate-300 font-semibold">ارتفاع الكاميرا (Height)</span>
+                    <span className="font-mono text-gold">{height.toFixed(2)} m</span>
+                  </div>
+                  <input type="range" min="0.12" max="6.0" step="0.04" value={height} onChange={(e) => setHeight(Number(e.target.value))} className="w-full" />
+                  <div className="flex justify-between text-[10px] text-slate-500 mt-0.5">
+                    <span>عين الدودة (0.12m)</span>
+                    <span>مستوى العين (1.62m)</span>
+                    <span>عين الطائر (6m)</span>
+                  </div>
+                </div>
+
+                {/* Orbit Azimuth */}
+                <div>
+                  <div className="flex justify-between text-xs mb-1">
+                    <span className="text-slate-300 font-semibold">الدوران حول الشخصية (Orbit Angle)</span>
+                    <span className="font-mono text-gold">{azimuth}°</span>
+                  </div>
+                  <input type="range" min="0" max="360" step="1" value={azimuth} onChange={(e) => setAzimuth(Number(e.target.value))} className="w-full" />
+                  <div className="flex justify-between text-[10px] text-slate-500 mt-0.5">
+                    <span>أمامي 0°</span>
+                    <span>جانبي 90°</span>
+                    <span>خلفي 180°</span>
+                  </div>
+                </div>
+
+                {/* Distance */}
+                <div>
+                  <div className="flex justify-between text-xs mb-1">
+                    <span className="text-slate-300 font-semibold">المسافة عن الشخصية (Distance)</span>
+                    <span className="font-mono text-gold">{distance.toFixed(1)} m</span>
+                  </div>
+                  <input type="range" min="0.85" max="8.5" step="0.05" value={distance} onChange={(e) => setDistance(Number(e.target.value))} className="w-full" />
+                  <div className="flex justify-between text-[10px] text-slate-500 mt-0.5">
+                    <span>قريب جداً (ECU)</span>
+                    <span>متوسط (MS)</span>
+                    <span>عام جداً (ELS)</span>
+                  </div>
+                </div>
+
+                {/* Vertical Tilt / Pitch */}
+                <div>
+                  <div className="flex justify-between text-xs mb-1">
+                    <span className="text-slate-300 font-semibold">إمالة الكاميرا الرأسية (Pitch / Tilt)</span>
+                    <span className="font-mono text-gold">{pitch > 0 ? `+${pitch}°` : `${pitch}°`}</span>
+                  </div>
+                  <input type="range" min="-45" max="45" step="1" value={pitch} onChange={(e) => setPitch(Number(e.target.value))} className="w-full" />
+                </div>
+
+                {/* Dutch Roll */}
+                <div>
+                  <div className="flex justify-between text-xs mb-1">
+                    <span className="text-slate-300 font-semibold">ميل الأفق الهولندي (Dutch Roll)</span>
+                    <span className="font-mono text-gold">{roll > 0 ? `+${roll}°` : `${roll}°`}</span>
+                  </div>
+                  <input type="range" min="-40" max="40" step="1" value={roll} onChange={(e) => setRoll(Number(e.target.value))} className="w-full" />
+                </div>
+
+                {/* Focal Length / FOV */}
+                <div>
+                  <div className="flex justify-between text-xs mb-1">
+                    <span className="text-slate-300 font-semibold">عدسة الكاميرا (Focal Length)</span>
+                    <span className="font-mono text-gold">{Math.round(1400 / fov)} mm</span>
+                  </div>
+                  <input type="range" min="20" max="68" step="1" value={fov} onChange={(e) => setFov(Number(e.target.value))} className="w-full" />
+                </div>
+              </div>
+
+              <button
+                onClick={resetCamera}
+                className="w-full py-2.5 px-4 rounded-xl bg-gold hover:bg-gold-light text-obsidian font-extrabold text-sm transition-all shadow-lg flex items-center justify-center gap-2"
+              >
+                <span>إعادة ضبط المشهد</span>
+                <span className="text-xs font-mono">(Reset)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 6. SIDE-BY-SIDE VISUAL COMPARISON STUDIO (CONSISTENT CHARACTER & SET)
+    // =========================================================================
+
+    function VisualComparisonStudio() {
+      const comparisonPresets = [
+        {
+          id: 'low-vs-high',
+          title: 'Low Angle مقابل High Angle',
+          left: {
+            name: 'Low Angle — الزاوية المنخفضة',
+            lens: '24mm',
+            camParams: CAMERA_ANGLES[1].camParams,
+            note: 'تُضخّم الشخصية وتمنحها القوة والسيطرة والهيبة في الكادر.'
+          },
+          right: {
+            name: 'High Angle — الزاوية المرتفعة',
+            lens: '35mm',
+            camParams: CAMERA_ANGLES[3].camParams,
+            note: 'تُصغّر الشخصية وتُبرز الضعف والعزلة والضغط النفسي.'
+          },
+          analysis: 'رغم ثبات الشخصية والإضاءة والمكان تماماً، فإن تغيير ارتفاع الكاميرا فقط قلب المعادلة النفسية من القوة والسيطرة إلى الضعف والانكسار.'
+        },
+        {
+          id: 'eye-vs-dutch',
+          title: 'Eye Level مقابل Dutch Angle',
+          left: {
+            name: 'Eye Level — مستوى العين',
+            lens: '50mm',
+            camParams: CAMERA_ANGLES[2].camParams,
+            note: 'توازن بصري وهدوء نفسي واستقرار في خط الأفق.'
+          },
+          right: {
+            name: 'Dutch Angle — الزاوية الهولندية',
+            lens: '28mm',
+            camParams: CAMERA_ANGLES[10].camParams,
+            note: 'إمالة الأفق 22° تخلق توتراً نفسياً وشعوراً بالخطر والارتباك.'
+          },
+          analysis: 'إمالة محور الكاميرا تحوّل مشهداً عادياً هادئاً إلى لحظة ترقب وتوتر نفسي دون تغيير حركة الممثل.'
+        },
+        {
+          id: 'cu-vs-ms',
+          title: 'Close-Up مقابل Medium Shot',
+          left: {
+            name: 'Close-Up — اللقطة القريبة',
+            lens: '85mm',
+            camParams: SHOT_SIZES[5].camParams,
+            note: 'تركيز كامل على تعابير العينين والمشاعر الداخلية وعزل الخلفية.'
+          },
+          right: {
+            name: 'Medium Shot — اللقطة المتوسطة',
+            lens: '50mm',
+            camParams: SHOT_SIZES[3].camParams,
+            note: 'تُظهر لغة الجسد واليدين وعلاقة الشخصية بالبيئة المحيطة.'
+          },
+          analysis: 'اللقطة المتوسطة مناسبة للحوار والحركة الجسدية، بينما ننتقل إلى Close-Up في اللحظة العاطفية الحاسمة.'
+        },
+        {
+          id: 'dolly-vs-zoom',
+          title: 'Dolly In مقابل Zoom In',
+          left: {
+            name: 'Dolly In (قريب بعدسة 28mm)',
+            lens: '28mm Dolly',
+            camParams: { height: 1.62, distance: 1.75, azimuth: 12, pitch: 0, roll: 0, fov: 50 },
+            note: 'تتقدم الكاميرا فعلياً نحو الشخصية فتبقى الخلفية واسعة ويشعر المشاهد بدخول المكان.'
+          },
+          right: {
+            name: 'Zoom In (بعيد بعدسة 85mm)',
+            lens: '85mm Zoom',
+            camParams: { height: 1.62, distance: 4.8, azimuth: 12, pitch: 0, roll: 0, fov: 19 },
+            note: 'تبقى الكاميرا بعيدة وتُكبّر العدسة الصورة فتُضغط الخلفية وتقترب بصرياً خلف الشخصية.'
+          },
+          analysis: 'لاحظ كيف يظل حجم الشخصية متقارباً في الإطارين، لكن المسافة البصرية للأعمدة في الخلفية تتغير جذرياً بسبب اختلاف المنظور الهندسي!'
+        }
+      ];
+
+      const [activeIdx, setActiveIdx] = useState(0);
+      const current = comparisonPresets[activeIdx];
+
+      return (
+        <div className="bg-charcoal border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-6">
+          {/* Preset Selector Tabs */}
+          <div className="flex flex-wrap gap-2">
+            {comparisonPresets.map((item, idx) => (
+              <button
+                key={item.id}
+                onClick={() => setActiveIdx(idx)}
+                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                  activeIdx === idx
+                    ? 'bg-gold text-obsidian shadow-lg'
+                    : 'bg-panel text-slate-300 hover:text-white border border-slate-700'
+                }`}
+              >
+                {item.title}
+              </button>
+            ))}
+          </div>
+
+          {/* Side-by-Side Frames */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-studio border border-slate-800 rounded-xl p-4 space-y-3 group">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-mono px-2.5 py-0.5 rounded bg-gold/15 text-gold border border-gold/30">الكادر A</span>
+                <span className="font-bold text-white text-sm">{current.left.name}</span>
+              </div>
+              <CinemaFramePreview
+                id={`cmp-left-${current.id}`}
+                labelEn={current.left.name}
+                lens={current.left.lens}
+                camParams={current.left.camParams}
+                badgeText={current.left.lens}
+              />
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{current.left.note}</p>
+            </div>
+
+            <div className="bg-studio border border-slate-800 rounded-xl p-4 space-y-3 group">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-mono px-2.5 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30">الكادر B</span>
+                <span className="font-bold text-white text-sm">{current.right.name}</span>
+              </div>
+              <CinemaFramePreview
+                id={`cmp-right-${current.id}`}
+                labelEn={current.right.name}
+                lens={current.right.lens}
+                camParams={current.right.camParams}
+                badgeText={current.right.lens}
+              />
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{current.right.note}</p>
+            </div>
+          </div>
+
+          {/* Comparative Director's Takeaway */}
+          <div className="bg-obsidian/80 border-r-4 border-gold rounded-xl p-4">
+            <div className="text-xs font-bold text-gold mb-1">التحليل الإخراجي للمقارنة (نفس الشخصية • نفس الإضاءة • نفس الاستوديو):</div>
+            <p className="text-sm text-slate-200 leading-relaxed">{current.analysis}</p>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 7. INTERACTIVE CINEMA QUIZ MODULE
+    // =========================================================================
+
+    function InteractiveQuizSection() {
+      const [currentQ, setCurrentQ] = useState(0);
+      const [answers, setAnswers] = useState({});
+      const [submitted, setSubmitted] = useState(false);
+
+      const q = QUIZ_QUESTIONS[currentQ];
+      const visualAngle = CAMERA_ANGLES.find((a) => a.id === q.visualId);
+      const visualShot = SHOT_SIZES.find((s) => s.id === q.visualId);
+
+      const selectOption = (optId) => {
+        if (submitted) return;
+        setAnswers({ ...answers, [q.id]: optId });
+      };
+
+      const score = useMemo(() => {
+        return QUIZ_QUESTIONS.reduce((acc, item) => (answers[item.id] === item.correct ? acc + 1 : acc), 0);
+      }, [answers]);
+
+      const retakeQuiz = () => {
+        setAnswers({});
+        setCurrentQ(0);
+        setSubmitted(false);
+      };
+
+      if (submitted) {
+        const pct = Math.round((score / QUIZ_QUESTIONS.length) * 100);
+        const rank =
+          pct >= 85
+            ? 'مخرج سينمائي محترف (Master Director of Photography)'
+            : pct >= 60
+            ? 'مصور سينمائي متقدم (Senior Cinematographer)'
+            : 'طالب تصوير واعد — راجع الدروس وحاول مجدداً!';
+
+        return (
+          <div className="bg-charcoal border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+            <div className="text-center space-y-3 border-b border-slate-800 pb-6">
+              <div className="inline-block px-4 py-1 rounded-full bg-gold/15 border border-gold/40 text-gold text-xs font-bold">
+                نتيجة التقييم السينمائي
+              </div>
+              <h3 className="text-3xl sm:text-4xl font-black text-white">
+                {score} / {QUIZ_QUESTIONS.length} <span className="text-gold text-2xl">({pct}%)</span>
+              </h3>
+              <p className="text-base font-bold text-gold-light">{rank}</p>
+            </div>
+
+            <div className="space-y-4">
+              {QUIZ_QUESTIONS.map((item, idx) => {
+                const userAns = answers[item.id];
+                const isCorrect = userAns === item.correct;
+                const chosenObj = item.options.find((o) => o.id === userAns);
+                const correctObj = item.options.find((o) => o.id === item.correct);
+
+                return (
+                  <div
+                    key={item.id}
+                    className={`p-4 rounded-xl border ${
+                      isCorrect ? 'bg-emerald-950/20 border-emerald-500/40' : 'bg-rose-950/20 border-rose-500/40'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <span className="font-bold text-sm text-white">
+                        {idx + 1}. {item.question}
+                      </span>
+                      <span
+                        className={`text-xs px-2.5 py-0.5 rounded-full font-bold shrink-0 ${
+                          isCorrect ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'
+                        }`}
+                      >
+                        {isCorrect ? 'إجابة صحيحة' : 'إجابة خاطئة'}
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-300 space-y-1">
+                      <div>إجابتك: <span className="font-semibold text-white">{chosenObj ? chosenObj.text : 'لم يتم الاختيار'}</span></div>
+                      {!isCorrect && (
+                        <div>الإجابة الصحيحة: <span className="font-bold text-emerald-400">{correctObj.text}</span></div>
+                      )}
+                      <p className="text-slate-400 pt-1">{item.explanation}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex justify-center pt-2">
+              <button
+                onClick={retakeQuiz}
+                className="px-6 py-3 rounded-xl bg-gold hover:bg-gold-light text-obsidian font-extrabold text-sm transition-all shadow-lg"
+              >
+                إعادة الاختبار (Retake Quiz)
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="bg-charcoal border border-slate-800 rounded-2xl p-5 sm:p-7 space-y-6">
+          {/* Progress Header */}
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-xs font-bold text-gold">
+              السؤال {currentQ + 1} من {QUIZ_QUESTIONS.length}
+            </span>
+            <div className="flex-1 max-w-xs h-2 bg-obsidian rounded-full overflow-hidden">
+              <div
+                style={{ width: `${((currentQ + 1) / QUIZ_QUESTIONS.length) * 100}%` }}
+                className="h-full bg-gold transition-all duration-300"
+              />
+            </div>
+            <span className="text-xs font-mono text-slate-400">
+              تمت الإجابة: {Object.keys(answers).length}/{QUIZ_QUESTIONS.length}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            {/* Visual Question Reference */}
+            <div className="lg:col-span-5">
+              {(visualAngle || visualShot) ? (
+                <CinemaFramePreview
+                  id={`quiz-${q.id}`}
+                  labelEn="QUIZ FRAME"
+                  lens={(visualAngle || visualShot).lens || '50mm'}
+                  camParams={(visualAngle || visualShot).camParams}
+                  badgeText="حَلّل هذا الكادر"
+                />
+              ) : (
+                <MovementTrajectoryVisualizer movementId={q.movementId || 'dolly-in'} />
+              )}
+            </div>
+
+            {/* Question & Options */}
+            <div className="lg:col-span-7 space-y-4">
+              <h3 className="text-lg sm:text-xl font-bold text-white leading-relaxed">{q.question}</h3>
+              <div className="space-y-2.5">
+                {q.options.map((opt) => {
+                  const selected = answers[q.id] === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      onClick={() => selectOption(opt.id)}
+                      className={`w-full text-right p-3.5 rounded-xl border text-sm font-semibold transition-all flex items-center justify-between ${
+                        selected
+                          ? 'bg-gold/20 border-gold text-white shadow-md'
+                          : 'bg-studio border-slate-800 text-slate-300 hover:border-slate-600 hover:text-white'
+                      }`}
+                    >
+                      <span>{opt.text}</span>
+                      <span
+                        className={`w-5 h-5 rounded-full border flex items-center justify-center text-xs ${
+                          selected ? 'border-gold bg-gold text-obsidian font-bold' : 'border-slate-600'
+                        }`}
+                      >
+                        {selected ? '✓' : ''}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Navigation Controls */}
+          <div className="flex items-center justify-between pt-4 border-t border-slate-800">
+            <button
+              onClick={() => setCurrentQ((prev) => Math.max(0, prev - 1))}
+              disabled={currentQ === 0}
+              className="px-4 py-2 rounded-xl bg-panel text-slate-300 disabled:opacity-40 text-sm font-bold hover:text-white"
+            >
+              السؤال السابق
+            </button>
+
+            {currentQ < QUIZ_QUESTIONS.length - 1 ? (
+              <button
+                onClick={() => setCurrentQ((prev) => prev + 1)}
+                className="px-5 py-2.5 rounded-xl bg-gold hover:bg-gold-light text-obsidian font-extrabold text-sm transition-all"
+              >
+                السؤال التالي
+              </button>
+            ) : (
+              <button
+                onClick={() => setSubmitted(true)}
+                className="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-extrabold text-sm transition-all shadow-lg"
+              >
+                إنهاء الاختبار وعرض النتيجة
+              </button>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 8. MAIN APPLICATION COMPONENT (CINEMATIC CAMERA ACADEMY)
+    // =========================================================================
+
+    function App() {
+      const [activeNav, setActiveNav] = useState('all');
+      const [searchQuery, setSearchQuery] = useState('');
+      const [selectedPromptCat, setSelectedPromptCat] = useState('الكل');
+      const [selectedAngleModal, setSelectedAngleModal] = useState(null);
+      const [copiedText, setCopiedText] = useState('');
+      const [syllabusOpen, setSyllabusOpen] = useState(false);
+
+      const copyPrompt = useCallback((text) => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        setCopiedText(text);
+        setTimeout(() => setCopiedText(''), 2400);
+      }, []);
+
+      const q = searchQuery.trim().toLowerCase();
+
+      const filteredAngles = useMemo(() => {
+        if (!q) return CAMERA_ANGLES;
+        return CAMERA_ANGLES.filter(
+          (a) =>
+            a.ar.toLowerCase().includes(q) ||
+            a.en.toLowerCase().includes(q) ||
+            a.psychology.toLowerCase().includes(q) ||
+            a.whenToUse.toLowerCase().includes(q)
+        );
+      }, [q]);
+
+      const filteredShots = useMemo(() => {
+        if (!q) return SHOT_SIZES;
+        return SHOT_SIZES.filter(
+          (s) =>
+            s.ar.toLowerCase().includes(q) ||
+            s.en.toLowerCase().includes(q) ||
+            s.dramaticUse.toLowerCase().includes(q)
+        );
+      }, [q]);
+
+      const filteredMovements = useMemo(() => {
+        if (!q) return CAMERA_MOVEMENTS;
+        return CAMERA_MOVEMENTS.filter(
+          (m) =>
+            m.ar.toLowerCase().includes(q) ||
+            m.en.toLowerCase().includes(q) ||
+            m.direction.toLowerCase().includes(q)
+        );
+      }, [q]);
+
+      const filteredTechniques = useMemo(() => {
+        if (!q) return CINEMATIC_TECHNIQUES;
+        return CINEMATIC_TECHNIQUES.filter(
+          (t) =>
+            t.ar.toLowerCase().includes(q) ||
+            t.en.toLowerCase().includes(q) ||
+            t.summary.toLowerCase().includes(q)
+        );
+      }, [q]);
+
+      const promptCategories = [
+        'الكل',
+        'صور سينمائية احترافية',
+        'مشاهد حوارية',
+        'مشاهد أكشن',
+        'مشاهد رومانسية',
+        'مشاهد تشويق وغموض',
+        'مشاهد درامية',
+        'لقطات معمارية وطبيعية'
+      ];
+
+      const filteredPrompts = useMemo(() => {
+        return AI_PROMPT_LIBRARY.filter((p) => {
+          const matchCat = selectedPromptCat === 'الكل' || p.category === selectedPromptCat;
+          const matchQ =
+            !q ||
+            p.title.toLowerCase().includes(q) ||
+            p.prompt.toLowerCase().includes(q) ||
+            p.angle.toLowerCase().includes(q) ||
+            p.shotSize.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+      }, [selectedPromptCat, q]);
+
+      const scrollToSection = (id) => {
+        setActiveNav('all');
+        setSyllabusOpen(false);
+        setTimeout(() => {
+          const el = document.getElementById(id);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }, 50);
+      };
+
+      return (
+        <div className="min-h-screen bg-obsidian text-slate-100 cinema-grid-bg">
+          {/* Copy Toast Notification */}
+          {copiedText && (
+            <div className="fixed bottom-6 left-6 z-50 bg-gold text-obsidian font-extrabold px-5 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 animate-bounce">
+              <span>✓</span>
+              <span className="text-sm">تم نسخ البرومبت السينمائي بنجاح!</span>
+            </div>
+          )}
+
+          {/* Top Luxury Studio Navigation Bar */}
+          <header className="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-xl border-b border-slate-800/90">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+              {/* Brand */}
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-light via-gold to-gold-dark flex items-center justify-center text-obsidian font-black shadow-lg">
+                  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M18 10.48V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4.48l4 3.98v-11l-4 3.98z" />
+                  </svg>
+                </div>
+                <div>
+                  <div className="font-black text-base sm:text-lg tracking-tight text-white leading-none">
+                    أنواع التصوير السينمائي
+                  </div>
+                </div>
+              </div>
+
+              {/* Desktop Quick Nav */}
+              <nav className="hidden xl:flex items-center gap-1 text-xs font-bold">
+                {[
+                  { id: 'sec-angles', label: 'زوايا التصوير (12)' },
+                  { id: 'sec-shots', label: 'أحجام اللقطات (8)' },
+                  { id: 'sec-movements', label: 'حركات الكاميرا (9)' },
+                  { id: 'sec-techniques', label: 'تقنيات التصوير (7)' },
+                  { id: 'sec-simulator', label: 'المحاكي 3D' },
+                  { id: 'sec-compare', label: 'المقارنة البصرية' },
+                  { id: 'sec-prompts', label: 'مكتبة البرومبتات' },
+                  { id: 'sec-quiz', label: 'الاختبارات' }
+                ].map((link) => (
+                  <button
+                    key={link.id}
+                    onClick={() => scrollToSection(link.id)}
+                    className="px-3 py-2 rounded-lg text-slate-300 hover:text-gold hover:bg-panel/80 transition-colors"
+                  >
+                    {link.label}
+                  </button>
+                ))}
+              </nav>
+
+              {/* Syllabus Index Drawer Trigger */}
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setSyllabusOpen(!syllabusOpen)}
+                  className="px-3.5 py-2 rounded-xl bg-panel hover:bg-gold hover:text-obsidian border border-gold/40 text-gold text-xs font-extrabold transition-all flex items-center gap-2"
+                >
+                  <span>فهرس المنهج</span>
+                  <span className="font-mono">☰</span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* Organized Syllabus Index Drawer */}
+          {syllabusOpen && (
+            <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex justify-start">
+              <div className="w-80 max-w-full bg-charcoal border-l border-slate-800 h-full p-5 overflow-y-auto space-y-6">
+                <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+                  <span className="font-black text-gold text-base">الفهرس التعليمي الشامل</span>
+                  <button onClick={() => setSyllabusOpen(false)} className="text-slate-400 hover:text-white text-lg">✕</button>
+                </div>
+
+                <div className="space-y-4 text-xs">
+                  <div>
+                    <button onClick={() => scrollToSection('sec-angles')} className="font-extrabold text-white hover:text-gold mb-2 block">
+                      1. زوايا التصوير السينمائي (12 زاوية)
+                    </button>
+                    <div className="grid grid-cols-1 gap-1 pr-3 border-r border-slate-800">
+                      {CAMERA_ANGLES.map((a, i) => (
+                        <button
+                          key={a.id}
+                          onClick={() => {
+                            setSyllabusOpen(false);
+                            setSelectedAngleModal(a);
+                          }}
+                          className="text-right text-slate-400 hover:text-gold py-0.5 truncate"
+                        >
+                          {i + 1}. {a.ar} ({a.en})
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <button onClick={() => scrollToSection('sec-shots')} className="font-extrabold text-white hover:text-gold mb-1.5 block">
+                      2. أحجام اللقطات (8 أحجام)
+                    </button>
+                  </div>
+                  <div>
+                    <button onClick={() => scrollToSection('sec-movements')} className="font-extrabold text-white hover:text-gold mb-1.5 block">
+                      3. حركات الكاميرا (9 حركات)
+                    </button>
+                  </div>
+                  <div>
+                    <button onClick={() => scrollToSection('sec-techniques')} className="font-extrabold text-white hover:text-gold mb-1.5 block">
+                      4. تقنيات التصوير البصرية (7 تقنيات)
+                    </button>
+                  </div>
+                  <div>
+                    <button onClick={() => scrollToSection('sec-simulator')} className="font-extrabold text-gold mb-1.5 block">
+                      5. محاكي الكاميرا ثلاثي الأبعاد (3D Simulator)
+                    </button>
+                  </div>
+                  <div>
+                    <button onClick={() => scrollToSection('sec-compare')} className="font-extrabold text-white hover:text-gold mb-1.5 block">
+                      6. استوديو المقارنة البصرية
+                    </button>
+                  </div>
+                  <div>
+                    <button onClick={() => scrollToSection('sec-prompts')} className="font-extrabold text-white hover:text-gold mb-1.5 block">
+                      7. مكتبة البرومبتات للذكاء الاصطناعي
+                    </button>
+                  </div>
+                  <div>
+                    <button onClick={() => scrollToSection('sec-quiz')} className="font-extrabold text-white hover:text-gold mb-1.5 block">
+                      8. الاختبارات التفاعلية
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div className="flex-1" onClick={() => setSyllabusOpen(false)} />
+            </div>
+          )}
+
+          {/* =================================================================
+              HERO SECTION
+          ================================================================== */}
+          <section className="relative overflow-hidden border-b border-slate-800/80">
+            {/* Ambient Cinematic Spotlight Glow */}
+            <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[380px] bg-gold/10 blur-[130px] rounded-full" />
+
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20 relative z-10">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <div className="lg:col-span-7 space-y-6 text-right">
+                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold/10 border border-gold/30 text-gold text-xs font-bold">
+                    <span className="w-2 h-2 rounded-full bg-gold animate-pulse"></span>
+                    <span>المرجع الأكاديمي والتطبيقي لصناعة الصورة السينمائية</span>
+                  </div>
+
+                  <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-tight">
+                    اكتشف <span className="text-transparent bg-clip-text bg-gradient-to-l from-gold-light via-gold to-amber-500">لغة الكاميرا</span>
+                  </h1>
+
+                  <p className="text-base sm:text-xl text-slate-300 leading-relaxed max-w-2xl">
+                    تعلم كيف تصنع الزوايا واللقطات وحركات الكاميرا قصة بصرية مؤثرة. منصة تعليمية تفاعلية تجمع بين القواعد الإخراجية الكلاسيكية، المحاكاة ثلاثية الأبعاد، وهندسة برومبتات الذكاء الاصطناعي.
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-4 pt-2">
+                    <button
+                      onClick={() => scrollToSection('sec-angles')}
+                      className="px-7 py-3.5 rounded-xl bg-gold hover:bg-gold-light text-obsidian font-black text-base transition-all shadow-xl shadow-gold/20"
+                    >
+                      ابدأ التعلم الآن
+                    </button>
+                    <button
+                      onClick={() => scrollToSection('sec-simulator')}
+                      className="px-6 py-3.5 rounded-xl bg-panel hover:bg-slate-800 text-white border border-gold/40 font-bold text-base transition-all flex items-center gap-2"
+                    >
+                      <span>جرّب المحاكي ثلاثي الأبعاد</span>
+                      <span className="text-gold font-mono text-xs">3D</span>
+                    </button>
+                  </div>
+
+                  {/* Key Academy Stats */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-slate-800/80">
+                    {[
+                      { num: '12', label: 'زاوية تصوير سينمائية' },
+                      { num: '8', label: 'أحجام لقطات قياسية' },
+                      { num: '9', label: 'حركات كاميرا تفاعلية' },
+                      { num: '36+', label: 'درس وتقنية وبرومبت' }
+                    ].map((st) => (
+                      <div key={st.label} className="bg-charcoal/80 border border-slate-800 rounded-xl p-3">
+                        <div className="text-2xl sm:text-3xl font-black text-gold font-mono">{st.num}</div>
+                        <div className="text-xs text-slate-400 mt-0.5">{st.label}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Hero Featured Live Studio Frame Showcase */}
+                <div className="lg:col-span-5 space-y-4">
+                  <div className="bg-charcoal border border-gold/30 rounded-2xl p-4 shadow-2xl gold-glow">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-xs font-bold text-gold">كادر استوديو حي • Three-Quarter Angle</span>
+                      <span className="text-[11px] font-mono text-slate-400">ARRI ALEXA MINI LF</span>
+                    </div>
+                    <CinemaFramePreview
+                      id="hero-featured-frame"
+                      labelEn="THREE-QUARTER PORTRAIT"
+                      lens="50mm Anamorphic"
+                      camParams={CAMERA_ANGLES[8].camParams}
+                      badgeText="STUDIO MASTER FRAME"
+                    />
+                    <div className="grid grid-cols-3 gap-2 mt-3 text-center">
+                      <button
+                        onClick={() => scrollToSection('sec-angles')}
+                        className="p-2 rounded-lg bg-studio hover:bg-panel border border-slate-800 text-xs font-bold text-slate-200 hover:text-gold transition-colors"
+                      >
+                        الزوايا الـ 12
+                      </button>
+                      <button
+                        onClick={() => scrollToSection('sec-compare')}
+                        className="p-2 rounded-lg bg-studio hover:bg-panel border border-slate-800 text-xs font-bold text-slate-200 hover:text-gold transition-colors"
+                      >
+                        المقارنة البصرية
+                      </button>
+                      <button
+                        onClick={() => scrollToSection('sec-prompts')}
+                        className="p-2 rounded-lg bg-studio hover:bg-panel border border-slate-800 text-xs font-bold text-slate-200 hover:text-gold transition-colors"
+                      >
+                        البرومبتات
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* =================================================================
+              SEARCH & FILTER BAR + CURRICULUM CATEGORY CARDS
+          ================================================================== */}
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+            {/* Search & Filter Control Box */}
+            <div className="bg-charcoal border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+              <div className="relative flex-1">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="ابحث بالعربية أو الإنجليزية (مثال: Dutch Angle، عين الطائر، Dolly Zoom، Close-Up...)"
+                  className="w-full bg-obsidian border border-slate-700 focus:border-gold rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition-colors"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-white"
+                  >
+                    مسح ✕
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { id: 'all', label: 'الكل' },
+                  { id: 'angles', label: 'زوايا التصوير' },
+                  { id: 'shots', label: 'أحجام اللقطات' },
+                  { id: 'movements', label: 'حركات الكاميرا' },
+                  { id: 'techniques', label: 'تقنيات التصوير' }
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveNav(tab.id)}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                      activeNav === tab.id
+                        ? 'bg-gold text-obsidian'
+                        : 'bg-panel text-slate-300 hover:text-white border border-slate-800'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Main Curriculum Overview Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                {
+                  target: 'sec-angles',
+                  num: '01',
+                  title: 'زوايا التصوير',
+                  en: 'Camera Angles',
+                  desc: '12 زاوية من Extreme Low حتى POV مع التأثير النفسي والبرومبت.',
+                  count: '12 درساً'
+                },
+                {
+                  target: 'sec-shots',
+                  num: '02',
+                  title: 'أحجام اللقطات',
+                  en: 'Camera Shot Sizes',
+                  desc: '8 أحجام قياسية تحدد حدود تأطير الجسد والبعد العاطفي.',
+                  count: '8 لقطات'
+                },
+                {
+                  target: 'sec-movements',
+                  num: '03',
+                  title: 'حركات الكاميرا',
+                  en: 'Camera Movements',
+                  desc: '9 حركات مع محاكاة تفاعلية لمسار الكاميرا وبرومبتات الفيديو.',
+                  count: '9 حركات'
+                },
+                {
+                  target: 'sec-techniques',
+                  num: '04',
+                  title: 'تقنيات التصوير',
+                  en: 'Cinematic Techniques',
+                  desc: '7 تقنيات بصرية تفاعلية مثل Rack Focus و Dolly Zoom.',
+                  count: '7 تقنيات'
+                }
+              ].map((card) => (
+                <button
+                  key={card.num}
+                  onClick={() => scrollToSection(card.target)}
+                  className="text-right bg-charcoal border border-slate-800 gold-border-glow rounded-2xl p-5 transition-all group"
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="font-mono text-xs text-gold bg-gold/10 px-2.5 py-1 rounded-lg border border-gold/25">
+                      MODULE {card.num}
+                    </span>
+                    <span className="text-xs text-slate-400">{card.count}</span>
+                  </div>
+                  <h3 className="text-lg font-extrabold text-white group-hover:text-gold transition-colors">{card.title}</h3>
+                  <div className="text-xs font-mono text-slate-400 mb-2">{card.en}</div>
+                  <p className="text-xs text-slate-300 leading-relaxed">{card.desc}</p>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* =================================================================
+              SECTION 1: CAMERA ANGLES (12 ANGLES)
+          ================================================================== */}
+          {(activeNav === 'all' || activeNav === 'angles') && (
+            <section id="sec-angles" className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8 border-t border-slate-800/70">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                  <span className="text-xs font-mono text-gold uppercase tracking-wider">SECTION 01 • CAMERA ANGLES</span>
+                  <h2 className="text-2xl sm:text-3xl font-black text-white mt-1">
+                    القسم الأول: زوايا التصوير السينمائي <span className="text-gold text-lg">({filteredAngles.length})</span>
+                  </h2>
+                  <p className="text-sm text-slate-400 mt-1">
+                    كل زاوية مصيّرة مباشرة من استوديو ثلاثي الأبعاد بدقة هندسية مطابقة لموضع الكاميرا الفعلي وتأثيرها النفسي.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                {filteredAngles.map((angle, index) => (
+                  <article
+                    key={angle.id}
+                    className="bg-charcoal border border-slate-800 gold-border-glow rounded-2xl p-5 flex flex-col justify-between space-y-4 transition-all group"
+                  >
+                    <div className="space-y-4">
+                      {/* Header */}
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="text-[11px] font-mono text-gold">#{String(index + 1).padStart(2, '0')} • {angle.en}</span>
+                          <h3 className="text-lg font-extrabold text-white mt-0.5">{angle.ar}</h3>
+                        </div>
+                        <button
+                          onClick={() => setSelectedAngleModal(angle)}
+                          className="text-xs px-2.5 py-1 rounded-lg bg-panel hover:bg-gold hover:text-obsidian text-slate-300 transition-colors shrink-0"
+                        >
+                          تكبير الشرح
+                        </button>
+                      </div>
+
+                      {/* Accurate 3D Studio Render Frame */}
+                      <CinemaFramePreview
+                        id={angle.id}
+                        labelEn={angle.en}
+                        lens={angle.lens}
+                        camParams={angle.camParams}
+                        badgeText={angle.en}
+                      />
+
+                      {/* Educational Breakdown */}
+                      <div className="space-y-2.5 text-xs leading-relaxed">
+                        <div className="bg-studio/80 rounded-xl p-3 border border-slate-800/80">
+                          <span className="font-bold text-gold block mb-0.5">📍 طريقة وضع الكاميرا:</span>
+                          <span className="text-slate-300">{angle.placement}</span>
+                        </div>
+
+                        <div className="bg-studio/80 rounded-xl p-3 border border-slate-800/80">
+                          <span className="font-bold text-amber-300 block mb-0.5">🧠 التأثير النفسي والدرامي:</span>
+                          <span className="text-slate-300">{angle.psychology}</span>
+                        </div>
+
+                        <div className="px-1">
+                          <span className="font-bold text-white">🎬 متى تُستخدم؟ </span>
+                          <span className="text-slate-400">{angle.whenToUse}</span>
+                        </div>
+
+                        <div className="px-1">
+                          <span className="font-bold text-white">🎞️ مثال سينمائي: </span>
+                          <span className="text-slate-400">{angle.cinemaExample}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* English AI Image Prompt Box */}
+                    <div className="pt-3 border-t border-slate-800 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-mono text-gold font-bold">AI IMAGE PROMPT (EN)</span>
+                        <button
+                          onClick={() => copyPrompt(angle.prompt)}
+                          className="text-xs px-3 py-1 rounded-lg bg-gold/15 hover:bg-gold text-gold hover:text-obsidian font-bold transition-colors"
+                        >
+                          نسخ البرومبت
+                        </button>
+                      </div>
+                      <p dir="ltr" className="text-[11px] font-mono text-slate-300 bg-obsidian p-2.5 rounded-lg border border-slate-800/90 leading-relaxed">
+                        {angle.prompt}
+                      </p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* =================================================================
+              SECTION 2: CAMERA SHOT SIZES (8 SHOT SIZES)
+          ================================================================== */}
+          {(activeNav === 'all' || activeNav === 'shots') && (
+            <section id="sec-shots" className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8 border-t border-slate-800/70">
+              <div>
+                <span className="text-xs font-mono text-gold uppercase tracking-wider">SECTION 02 • CAMERA SHOT SIZES</span>
+                <h2 className="text-2xl sm:text-3xl font-black text-white mt-1">
+                  القسم الثاني: أحجام اللقطات السينمائية <span className="text-gold text-lg">({filteredShots.length})</span>
+                </h2>
+                <p className="text-sm text-slate-400 mt-1">
+                  تحديد حدود تأطير جسم الشخصية داخل الكادر وكيف يتحكم حجم اللقطة في القرب العاطفي والوضوح السردي.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                {filteredShots.map((shot, idx) => (
+                  <article
+                    key={shot.id}
+                    className="bg-charcoal border border-slate-800 gold-border-glow rounded-2xl p-4 flex flex-col justify-between space-y-4 transition-all group"
+                  >
+                    <div className="space-y-3">
+                      <div>
+                        <span className="text-[11px] font-mono text-gold">SHOT 0{idx + 1}</span>
+                        <h3 className="text-base font-extrabold text-white">{shot.ar}</h3>
+                        <div className="text-xs font-mono text-slate-400">{shot.en}</div>
+                      </div>
+
+                      <CinemaFramePreview
+                        id={shot.id}
+                        labelEn={shot.en}
+                        lens={`${Math.round(1400 / shot.camParams.fov)}mm`}
+                        camParams={shot.camParams}
+                        badgeText={shot.en.split('(')[1]?.replace(')', '') || shot.en}
+                      />
+
+                      <div className="bg-studio rounded-xl p-3 border border-slate-800 text-xs space-y-1.5">
+                        <div className="font-bold text-gold">📐 حدود الجسم داخل الإطار:</div>
+                        <p className="text-slate-300 leading-relaxed">{shot.bodyCoverage}</p>
+                      </div>
+
+                      <div className="text-xs leading-relaxed">
+                        <span className="font-bold text-white">🎭 الاستخدام الدرامي: </span>
+                        <span className="text-slate-400">{shot.dramaticUse}</span>
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-800">
+                      <button
+                        onClick={() => copyPrompt(shot.prompt)}
+                        className="w-full py-2 rounded-lg bg-panel hover:bg-gold text-slate-200 hover:text-obsidian text-xs font-bold transition-colors"
+                      >
+                        نسخ برومبت هذه اللقطة (AI Prompt)
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* =================================================================
+              SECTION 3: CAMERA MOVEMENTS (9 MOVEMENTS)
+          ================================================================== */}
+          {(activeNav === 'all' || activeNav === 'movements') && (
+            <section id="sec-movements" className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8 border-t border-slate-800/70">
+              <div>
+                <span className="text-xs font-mono text-gold uppercase tracking-wider">SECTION 03 • CAMERA MOVEMENTS</span>
+                <h2 className="text-2xl sm:text-3xl font-black text-white mt-1">
+                  القسم الثالث: حركات الكاميرا السينمائية <span className="text-gold text-lg">({filteredMovements.length})</span>
+                </h2>
+                <p className="text-sm text-slate-400 mt-1">
+                  محاكاة حية لمسار الكاميرا واتجاه حركتها في الفضاء مع برومبتات مخصصة لتوليد الفيديو بالذكاء الاصطناعي.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                {filteredMovements.map((mov, idx) => (
+                  <article
+                    key={mov.id}
+                    className="bg-charcoal border border-slate-800 gold-border-glow rounded-2xl p-5 flex flex-col justify-between space-y-4 transition-all"
+                  >
+                    <div className="space-y-4">
+                      <div>
+                        <span className="text-[11px] font-mono text-gold">MOVEMENT 0{idx + 1} • {mov.en}</span>
+                        <h3 className="text-lg font-extrabold text-white mt-0.5">{mov.ar}</h3>
+                      </div>
+
+                      {/* Animated Interactive Path Visualizer */}
+                      <MovementTrajectoryVisualizer movementId={mov.id} />
+
+                      <div className="space-y-2 text-xs leading-relaxed">
+                        <div className="bg-studio rounded-xl p-3 border border-slate-800">
+                          <span className="font-bold text-gold block mb-0.5">🧭 وصف اتجاه الحركة:</span>
+                          <span className="text-slate-300">{mov.direction}</span>
+                        </div>
+                        <div>
+                          <span className="font-bold text-white">🎥 مثال من تصوير الفيديو: </span>
+                          <span className="text-slate-400">{mov.videoExample}</span>
+                        </div>
+                        <div>
+                          <span className="font-bold text-white">🎬 الاستخدام السينمائي: </span>
+                          <span className="text-slate-400">{mov.cinemaUse}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-800 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-mono text-gold font-bold">AI VIDEO PROMPT (EN)</span>
+                        <button
+                          onClick={() => copyPrompt(mov.prompt)}
+                          className="text-xs px-3 py-1 rounded-lg bg-gold/15 hover:bg-gold text-gold hover:text-obsidian font-bold transition-colors"
+                        >
+                          نسخ برومبت الفيديو
+                        </button>
+                      </div>
+                      <p dir="ltr" className="text-[11px] font-mono text-slate-300 bg-obsidian p-2.5 rounded-lg border border-slate-800 leading-relaxed">
+                        {mov.prompt}
+                      </p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* =================================================================
+              SECTION 4: CINEMATIC TECHNIQUES (7 TECHNIQUES)
+          ================================================================== */}
+          {(activeNav === 'all' || activeNav === 'techniques') && (
+            <section id="sec-techniques" className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8 border-t border-slate-800/70">
+              <div>
+                <span className="text-xs font-mono text-gold uppercase tracking-wider">SECTION 04 • CINEMATIC TECHNIQUES</span>
+                <h2 className="text-2xl sm:text-3xl font-black text-white mt-1">
+                  القسم الرابع: تقنيات التصوير البصرية والعدسات <span className="text-gold text-lg">({filteredTechniques.length})</span>
+                </h2>
+                <p className="text-sm text-slate-400 mt-1">
+                  حرّك أشرطة التحكم التفاعلية لملاحظة الفروق البصرية الدقيقة بين نقل التركيز، الزووم، عمق الميدان، وتأثير دوللي زووم.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredTechniques.map((tech) => (
+                  <article
+                    key={tech.id}
+                    className="bg-charcoal border border-slate-800 gold-border-glow rounded-2xl p-5 space-y-4 transition-all"
+                  >
+                    <div>
+                      <span className="text-[11px] font-mono text-gold">{tech.en}</span>
+                      <h3 className="text-lg font-extrabold text-white mt-0.5">{tech.ar}</h3>
+                    </div>
+
+                    <TechniqueInteractiveDemo technique={tech} />
+
+                    <div className="space-y-2 text-xs leading-relaxed">
+                      <p className="text-slate-300">{tech.summary}</p>
+                      <div className="bg-studio rounded-xl p-3 border border-slate-800">
+                        <span className="font-bold text-gold block mb-0.5">التأثير الدرامي:</span>
+                        <span className="text-slate-300">{tech.dramaticEffect}</span>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* =================================================================
+              SECTION 5: INTERACTIVE 3D CAMERA SIMULATOR
+          ================================================================== */}
+          <section id="sec-simulator" className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-6 border-t border-slate-800/70">
+            <div>
+              <span className="text-xs font-mono text-gold uppercase tracking-wider">SECTION 05 • REAL-TIME 3D STUDIO SIMULATOR</span>
+              <h2 className="text-2xl sm:text-3xl font-black text-white mt-1">
+                محاكي زوايا التصوير ثلاثي الأبعاد التفاعلي
+              </h2>
+              <p className="text-sm text-slate-400 mt-1">
+                تحكم مباشرة في ارتفاع الكاميرا، دورانها حول الشخصية، المسافة، الميل الرأسي، وميل الأفق الهولندي، وشاهد تصنيف الزاوية وحجم اللقطة لحظياً.
+              </p>
+            </div>
+
+            <Interactive3DSimulator />
+          </section>
+
+          {/* =================================================================
+              SECTION 6: VISUAL COMPARISON STUDIO
+          ================================================================== */}
+          <section id="sec-compare" className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-6 border-t border-slate-800/70">
+            <div>
+              <span className="text-xs font-mono text-gold uppercase tracking-wider">SECTION 06 • SIDE-BY-SIDE VISUAL COMPARISON</span>
+              <h2 className="text-2xl sm:text-3xl font-black text-white mt-1">
+                المقارنة البصرية جنباً إلى جنب
+              </h2>
+              <p className="text-sm text-slate-400 mt-1">
+                قارن بين زاويتين أو تقنيتين على نفس الشخصية وفي نفس الاستوديو والإضاءة لتدرك أثر قرار الكاميرا وحده.
+              </p>
+            </div>
+
+            <VisualComparisonStudio />
+          </section>
+
+          {/* =================================================================
+              SECTION 7: AI PROMPT LIBRARY
+          ================================================================== */}
+          <section id="sec-prompts" className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8 border-t border-slate-800/70">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div>
+                <span className="text-xs font-mono text-gold uppercase tracking-wider">SECTION 07 • CINEMATIC AI PROMPT LIBRARY</span>
+                <h2 className="text-2xl sm:text-3xl font-black text-white mt-1">
+                  مكتبة البرومبتات السينمائية للذكاء الاصطناعي
+                </h2>
+                <p className="text-sm text-slate-400 mt-1">
+                  برومبتات احترافية مصاغة باللغة الإنجليزية ومفككة إلى عناصر التصوير السينمائي التسعة (الزاوية، الحجم، الحركة، العدسة، الإضاءة، التكوين، العمق، الموضوع، البيئة).
+                </p>
+              </div>
+            </div>
+
+            {/* Category Filter Pills */}
+            <div className="flex flex-wrap gap-2">
+              {promptCategories.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedPromptCat(cat)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                    selectedPromptCat === cat
+                      ? 'bg-gold text-obsidian shadow-md'
+                      : 'bg-charcoal text-slate-300 hover:text-white border border-slate-800'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {filteredPrompts.map((item) => (
+                <div
+                  key={item.id}
+                  className="bg-charcoal border border-slate-800 gold-border-glow rounded-2xl p-5 flex flex-col justify-between space-y-4 transition-all"
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-lg font-extrabold text-white">{item.title}</h3>
+                      <span className="text-xs px-3 py-1 rounded-full bg-gold/15 text-gold border border-gold/30 font-bold shrink-0">
+                        {item.category}
+                      </span>
+                    </div>
+
+                    {/* 9 Structured Cinema Parameters Grid */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+                      <div className="bg-studio p-2.5 rounded-lg border border-slate-800">
+                        <span className="text-slate-400 block">Camera Angle</span>
+                        <span className="font-mono text-gold font-bold">{item.angle}</span>
+                      </div>
+                      <div className="bg-studio p-2.5 rounded-lg border border-slate-800">
+                        <span className="text-slate-400 block">Shot Size</span>
+                        <span className="font-mono text-white font-bold">{item.shotSize}</span>
+                      </div>
+                      <div className="bg-studio p-2.5 rounded-lg border border-slate-800">
+                        <span className="text-slate-400 block">Camera Movement</span>
+                        <span className="font-mono text-slate-200">{item.movement}</span>
+                      </div>
+                      <div className="bg-studio p-2.5 rounded-lg border border-slate-800">
+                        <span className="text-slate-400 block">Lens</span>
+                        <span className="font-mono text-amber-300">{item.lens}</span>
+                      </div>
+                      <div className="bg-studio p-2.5 rounded-lg border border-slate-800">
+                        <span className="text-slate-400 block">Lighting</span>
+                        <span className="font-mono text-slate-200">{item.lighting}</span>
+                      </div>
+                      <div className="bg-studio p-2.5 rounded-lg border border-slate-800">
+                        <span className="text-slate-400 block">Composition</span>
+                        <span className="font-mono text-slate-200">{item.composition}</span>
+                      </div>
+                      <div className="bg-studio p-2.5 rounded-lg border border-slate-800">
+                        <span className="text-slate-400 block">Depth of Field</span>
+                        <span className="font-mono text-slate-200">{item.dof}</span>
+                      </div>
+                      <div className="bg-studio p-2.5 rounded-lg border border-slate-800">
+                        <span className="text-slate-400 block">Subject</span>
+                        <span className="font-mono text-slate-200">{item.subject}</span>
+                      </div>
+                      <div className="bg-studio p-2.5 rounded-lg border border-slate-800">
+                        <span className="text-slate-400 block">Environment</span>
+                        <span className="font-mono text-slate-200">{item.environment}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Full Copyable English Prompt */}
+                  <div className="space-y-2 pt-2 border-t border-slate-800">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-mono text-slate-400">FULL READY-TO-USE PROMPT</span>
+                      <button
+                        onClick={() => copyPrompt(item.prompt)}
+                        className="px-4 py-1.5 rounded-lg bg-gold hover:bg-gold-light text-obsidian font-extrabold text-xs transition-all"
+                      >
+                        نسخ البرومبت
+                      </button>
+                    </div>
+                    <p dir="ltr" className="text-xs font-mono text-slate-200 bg-obsidian p-3 rounded-xl border border-slate-800 leading-relaxed">
+                      {item.prompt}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* =================================================================
+              SECTION 8: INTERACTIVE CINEMA QUIZ
+          ================================================================== */}
+          <section id="sec-quiz" className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-6 border-t border-slate-800/70">
+            <div>
+              <span className="text-xs font-mono text-gold uppercase tracking-wider">SECTION 08 • INTERACTIVE CINEMA ASSESSMENT</span>
+              <h2 className="text-2xl sm:text-3xl font-black text-white mt-1">
+                الاختبارات التعليمية التفاعلية
+              </h2>
+              <p className="text-sm text-slate-400 mt-1">
+                اختبر قدرتك البصرية على تمييز زوايا التصوير، أحجام اللقطات، وحركات الكاميرا من خلال كوادر استوديو حقيقية.
+              </p>
+            </div>
+
+            <InteractiveQuizSection />
+          </section>
+
+          {/* =================================================================
+              DETAILED ANGLE MODAL
+          ================================================================== */}
+          {selectedAngleModal && (
+            <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+              <div className="bg-charcoal border border-gold/40 rounded-2xl max-w-2xl w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto shadow-2xl">
+                <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-3">
+                  <div>
+                    <span className="text-xs font-mono text-gold">{selectedAngleModal.en}</span>
+                    <h3 className="text-2xl font-black text-white">{selectedAngleModal.ar}</h3>
+                  </div>
+                  <button
+                    onClick={() => setSelectedAngleModal(null)}
+                    className="w-8 h-8 rounded-lg bg-panel hover:bg-gold hover:text-obsidian text-slate-300 font-bold"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <CinemaFramePreview
+                  id={`modal-${selectedAngleModal.id}`}
+                  labelEn={selectedAngleModal.en}
+                  lens={selectedAngleModal.lens}
+                  camParams={selectedAngleModal.camParams}
+                  badgeText={selectedAngleModal.en}
+                />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed">
+                  <div className="bg-studio p-3.5 rounded-xl border border-slate-800">
+                    <div className="font-bold text-gold mb-1">📍 طريقة وضع الكاميرا</div>
+                    <p className="text-slate-300">{selectedAngleModal.placement}</p>
+                  </div>
+                  <div className="bg-studio p-3.5 rounded-xl border border-slate-800">
+                    <div className="font-bold text-amber-300 mb-1">🧠 التأثير النفسي والدرامي</div>
+                    <p className="text-slate-300">{selectedAngleModal.psychology}</p>
+                  </div>
+                  <div className="bg-studio p-3.5 rounded-xl border border-slate-800">
+                    <div className="font-bold text-white mb-1">🎬 متى تستخدم؟</div>
+                    <p className="text-slate-300">{selectedAngleModal.whenToUse}</p>
+                  </div>
+                  <div className="bg-studio p-3.5 rounded-xl border border-slate-800">
+                    <div className="font-bold text-white mb-1">🎞️ مثال عملي من مشهد سينمائي</div>
+                    <p className="text-slate-300">{selectedAngleModal.cinemaExample}</p>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-mono text-gold font-bold">AI IMAGE PROMPT</span>
+                    <button
+                      onClick={() => copyPrompt(selectedAngleModal.prompt)}
+                      className="px-4 py-1.5 rounded-lg bg-gold text-obsidian font-extrabold text-xs"
+                    >
+                      نسخ البرومبت
+                    </button>
+                  </div>
+                  <p dir="ltr" className="text-xs font-mono text-slate-200 bg-obsidian p-3 rounded-xl border border-slate-800">
+                    {selectedAngleModal.prompt}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Footer */}
+          <footer className="border-t border-slate-800 bg-charcoal/70 mt-12">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+              <div>
+                <span className="font-extrabold text-white">Cinematic Camera Academy</span> — أنواع التصوير السينمائي
+              </div>
+              <div className="font-mono text-gold/80">
+                12 ANGLES • 8 SHOT SIZES • 9 MOVEMENTS • 7 TECHNIQUES • 3D STUDIO
+              </div>
+            </div>
+            <div className="border-t border-slate-800/80 py-4 text-center text-sm text-slate-300">
+              إعداد: <span className="font-extrabold text-gold">عبد الكريم أبو العيش</span>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
